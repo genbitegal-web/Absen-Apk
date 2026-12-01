@@ -67,12 +67,19 @@ class OnlineEventAttendanceTest extends TestCase
         $this->assertTrue($event->require_proof);
         $this->assertDatabaseCount('event_tickets', 0);
 
-        // Dashboard menampilkan tombol presensi online
+        // Dashboard dan daftar kegiatan menampilkan tombol presensi online dengan ekspresi Alpine terkompilasi valid
         $this->actingAs($memberUps)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Isi Presensi Online')
-            ->assertSee('https://zoom.us/j/123456789');
+            ->assertSee('https://zoom.us/j/123456789')
+            ->assertDontSee('@js(');
+
+        $this->actingAs($memberUps)
+            ->get(route('events.index'))
+            ->assertOk()
+            ->assertSee('Isi Presensi Online')
+            ->assertDontSee('@js(');
 
         // Gagal jika tidak mengisi notes & bukti wajib
         $this->actingAs($memberUps)

@@ -1,7 +1,8 @@
 <div x-show="attendModalEvent !== null" x-cloak
+     @click.self="attendModalEvent = null"
+     @keydown.escape.window="attendModalEvent = null"
      class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-900/50 backdrop-blur-[1px] md:p-4">
-    <div @click.outside="attendModalEvent = null"
-         x-transition:enter="transition ease-out duration-200"
+    <div x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="translate-y-full md:translate-y-0 md:scale-95 md:opacity-0"
          x-transition:enter-end="translate-y-0 md:scale-100 md:opacity-100"
          class="w-full max-w-md bg-white rounded-t-2xl md:rounded-2xl p-5 md:p-6 pb-8 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto">

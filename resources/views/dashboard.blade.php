@@ -532,7 +532,7 @@
                                         </x-button>
                                     @endif
                                 @elseif ($event->isOnline())
-                                    <x-button @click="attendModalEvent = { id: {{ $event->id }}, title: @js($event->title), isOnline: true, requireProof: {{ $event->require_proof ? 'true' : 'false' }} }"
+                                    <x-button @click.stop="attendModalEvent = { id: {{ $event->id }}, title: {{ \Illuminate\Support\Js::from($event->title) }}, isOnline: true, requireProof: {{ $event->require_proof ? 'true' : 'false' }} }"
                                               variant="primary" size="md" class="flex-1">
                                         <x-lucide-video class="w-4 h-4" />
                                         Isi Presensi Online

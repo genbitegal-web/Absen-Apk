@@ -116,7 +116,7 @@
                                 </x-button>
                             @endif
                         @elseif ($isOpen && $event->isOnline())
-                            <x-button @click="attendModalEvent = { id: {{ $event->id }}, title: @js($event->title), isOnline: true, requireProof: {{ $event->require_proof ? 'true' : 'false' }} }"
+                            <x-button @click.stop="attendModalEvent = { id: {{ $event->id }}, title: {{ \Illuminate\Support\Js::from($event->title) }}, isOnline: true, requireProof: {{ $event->require_proof ? 'true' : 'false' }} }"
                                       variant="primary" size="md" class="flex-1">
                                 <x-lucide-video class="w-4 h-4" />
                                 Isi Presensi Online
@@ -132,7 +132,7 @@
                                 <x-lucide-qr-code class="w-4 h-4" />
                                 Tampilkan QR Absen Saya
                             </x-button>
-                            <x-button @click="attendModalEvent = { id: {{ $event->id }}, title: @js($event->title), isOnline: false, requireProof: false }" variant="outline" size="md">
+                            <x-button @click.stop="attendModalEvent = { id: {{ $event->id }}, title: {{ \Illuminate\Support\Js::from($event->title) }}, isOnline: false, requireProof: false }" variant="outline" size="md">
                                 <x-lucide-key-round class="w-3.5 h-3.5" />
                                 Token
                             </x-button>
