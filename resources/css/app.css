@@ -4,21 +4,131 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --color-brand: #0B3964;
-    --color-brand-dark: #072848;
-    --color-brand-accent: #C9972C;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Outfit', 'Inter', ui-sans-serif, sans-serif;
+    --font-editorial: 'Playfair Display', Georgia, Cambria, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --color-bi-navy: #003366;
+    --color-bi-blue: #004B87;
+    --color-bi-azure: #0066B2;
+    --color-bi-sky: #0085E6;
+    --color-bi-gold: #D4A634;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        letter-spacing: -0.02em;
+    }
+}
+
+@keyframes blurFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+        filter: blur(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes shimmerSweep {
+    0% {
+        transform: translateX(-140%) skewX(-20deg);
+    }
+    100% {
+        transform: translateX(240%) skewX(-20deg);
+    }
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(0, 133, 230, 0.35);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(0, 133, 230, 0);
+    }
+}
+
+@keyframes floatOrb {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(16px, -18px, 0) scale(1.06);
+    }
+}
+
+@utility bi-hero {
+    background-color: #003B73;
+    background-image:
+        url('/images/bi-batik-waves.svg'),
+        radial-gradient(circle at 90% 10%, rgba(242, 201, 76, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #00234A 0%, #004B87 55%, #0072CE 100%);
+    background-size: cover, auto, auto;
+    background-position: center;
+    box-shadow: 0 14px 30px -10px rgba(0, 59, 115, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 @layer components {
-    /* Modern HeroUI / Geist-inspired Pill Button System */
+    /* Aesthetic BI Blue + Gold Guest Backdrop (Login / Register) */
+    .bi-guest-canvas {
+        background-color: #00234A;
+        background-image:
+            url('/images/bi-batik-waves.svg'),
+            radial-gradient(circle at 12% 18%, rgba(0, 133, 230, 0.42) 0%, transparent 45%),
+            radial-gradient(circle at 88% 82%, rgba(212, 166, 52, 0.24) 0%, transparent 42%),
+            radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.25) 0%, transparent 38%),
+            linear-gradient(135deg, #001B3B 0%, #003B73 48%, #005CA8 100%);
+        background-size: cover, auto, auto, auto, auto;
+        background-position: center;
+    }
+
+    /* Aesthetic BI Blue + Pearl/Gold Main App Canvas */
+    .bi-app-canvas {
+        background-color: #EBF3FC;
+        background-image:
+            url('/images/bi-app-waves.svg'),
+            radial-gradient(circle at 92% 8%, rgba(0, 114, 206, 0.14) 0%, transparent 42%),
+            radial-gradient(circle at 8% 90%, rgba(212, 166, 52, 0.12) 0%, transparent 38%),
+            radial-gradient(circle at 45% 45%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+            linear-gradient(180deg, #F3F8FE 0%, #E7F0FA 100%);
+        background-attachment: fixed;
+        background-size: cover, auto, auto, auto, auto;
+    }
+
+    .bi-orb {
+        animation: floatOrb 12s ease-in-out infinite;
+    }
+
+    /* Magic UI BlurFade + Motion Primitives Stagger Entrance */
+    .motion-enter {
+        animation: blurFadeIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: var(--motion-delay, 0ms);
+    }
+
+    /* BI Blue Subtle Dot Pattern (inspired by Magic UI DotPattern) */
+    .bi-dot-pattern {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+        background-size: 16px 16px;
+    }
+
+    /* Modern Shimmer + Spring Pill Button System (Dominant BI Blue) */
     .btn {
         @apply relative inline-flex items-center justify-center gap-2 font-semibold tracking-tight whitespace-nowrap select-none cursor-pointer
                rounded-full overflow-hidden
                transition-all duration-200 ease-out
-               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3964]/40 focus-visible:ring-offset-2
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066B2]/50 focus-visible:ring-offset-2
                disabled:opacity-50 disabled:pointer-events-none
-               active:scale-[0.96] active:translate-y-0;
+               active:scale-[0.95] active:translate-y-0;
     }
 
     .btn-xs {
@@ -38,15 +148,31 @@
     }
 
     .btn-primary {
-        background: linear-gradient(135deg, #135490 0%, #0B3964 100%);
-        box-shadow: 0 4px 14px -2px rgba(11, 57, 100, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-        @apply text-white border border-[#093055] hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-4px_rgba(11,57,100,0.45)] hover:brightness-110;
+        background: linear-gradient(135deg, #0066B2 0%, #004B87 60%, #003366 100%);
+        box-shadow: 0 6px 16px -3px rgba(0, 75, 135, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        @apply text-white border border-[#003366] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-4px_rgba(0,102,178,0.5)];
+    }
+
+    .btn-primary::after,
+    .btn-fab::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+        transform: translateX(-140%) skewX(-20deg);
+        pointer-events: none;
+    }
+
+    .btn-primary:hover::after,
+    .btn-fab:hover::after {
+        animation: shimmerSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .btn-dark {
-        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-        box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-        @apply text-white border border-slate-900 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-4px_rgba(15,23,42,0.36)] hover:brightness-110;
+        background: linear-gradient(135deg, #0F2942 0%, #061729 100%);
+        box-shadow: 0 4px 12px -2px rgba(6, 23, 41, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        @apply text-white border border-slate-900 hover:-translate-y-0.5 hover:brightness-110;
     }
 
     .btn-success {
@@ -56,12 +182,12 @@
     }
 
     .btn-outline {
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
-        @apply bg-white/95 text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 hover:-translate-y-0.5;
+        box-shadow: 0 1px 3px rgba(0, 59, 115, 0.06), inset 0 -1px 0 rgba(0, 59, 115, 0.04);
+        @apply bg-white/95 text-[#003B73] border border-[#004B87]/20 hover:bg-[#EDF4FB] hover:border-[#0066B2]/40 hover:-translate-y-0.5;
     }
 
     .btn-soft {
-        @apply bg-[#0B3964]/[0.08] text-[#0B3964] border border-[#0B3964]/15 hover:bg-[#0B3964]/[0.14] hover:border-[#0B3964]/25;
+        @apply bg-[#004B87]/[0.09] text-[#003B73] border border-[#004B87]/15 hover:bg-[#004B87]/[0.16] hover:border-[#0066B2]/30 hover:-translate-y-0.5;
     }
 
     .btn-danger-soft {
@@ -73,14 +199,15 @@
     }
 
     .btn-fab {
-        background: linear-gradient(135deg, #155A9A 0%, #0B3964 100%);
-        box-shadow: 0 10px 24px -4px rgba(11, 57, 100, 0.45), 0 4px 10px -2px rgba(11, 57, 100, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        @apply text-white border border-[#093055] hover:-translate-y-0.5 hover:brightness-110 active:scale-95;
+        background: linear-gradient(135deg, #0072CE 0%, #004B87 65%, #003366 100%);
+        box-shadow: 0 12px 28px -4px rgba(0, 75, 135, 0.5), 0 4px 10px -2px rgba(0, 51, 102, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        animation: pulseGlow 2.8s infinite;
+        @apply text-white border border-[#003366] hover:-translate-y-0.5 active:scale-95;
     }
 
-    /* Modern Full-Pill Segmented Filter Control */
+    /* Segmented Filter Control (BI Blue Active Pill) */
     .segmented-bar {
-        @apply inline-flex items-center gap-1 p-1 rounded-full bg-slate-200/75 border border-slate-200/90 overflow-x-auto max-w-full;
+        @apply inline-flex items-center gap-1 p-1 rounded-full bg-[#DCE7F5]/80 border border-[#004B87]/15 overflow-x-auto max-w-full;
     }
 
     .segmented-item {
@@ -88,24 +215,46 @@
     }
 
     .segmented-item-active {
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-        @apply bg-white text-[#0B3964] ring-1 ring-slate-900/5;
+        background: linear-gradient(135deg, #005CA8 0%, #003B73 100%);
+        box-shadow: 0 3px 10px -2px rgba(0, 59, 115, 0.35);
+        @apply text-white;
     }
 
     .segmented-item-idle {
-        @apply text-slate-600 hover:text-slate-900 hover:bg-white/60;
+        @apply text-[#003B73]/75 hover:text-[#003B73] hover:bg-white/70;
     }
 
-    /* Modern Card Surface */
+    /* Interactive Card Surface with BI Blue Hover Glow */
     .app-card {
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px -6px rgba(15, 23, 42, 0.05);
-        @apply bg-white rounded-2xl border border-slate-200/80 transition-shadow duration-200;
+        box-shadow: 0 2px 6px rgba(0, 51, 102, 0.04), 0 8px 20px -8px rgba(0, 51, 102, 0.07);
+        @apply bg-white/95 backdrop-blur-xs rounded-2xl border border-[#004B87]/12 transition-all duration-200 ease-out
+               hover:bg-white hover:border-[#0066B2]/35 hover:shadow-[0_12px_28px_-10px_rgba(0,75,135,0.18)];
+    }
+
+    /* Luxury Bar Chart Surface & Gloss Overlay */
+    .bi-chart-card {
+        box-shadow: 0 12px 34px -14px rgba(0, 43, 91, 0.16), 0 2px 6px rgba(0, 51, 102, 0.04);
+        @apply bg-white/95 backdrop-blur-md rounded-3xl border border-[#004B87]/14 overflow-hidden;
+    }
+
+    .bi-bar-gloss {
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(0, 15, 40, 0.1) 100%);
     }
 
     /* Floating Glass Bottom Dock (Mobile) */
     .mobile-dock {
-        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
-        @apply bg-white/90 backdrop-blur-xl border border-slate-200/90 rounded-2xl;
+        box-shadow: 0 10px 34px rgba(0, 51, 102, 0.16), 0 2px 8px rgba(0, 51, 102, 0.08);
+        @apply bg-white/92 backdrop-blur-xl border border-[#004B87]/15 rounded-2xl;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-enter,
+    .bi-orb,
+    .btn-fab,
+    .btn-primary::after,
+    .btn-fab::after {
+        animation: none !important;
     }
 }
 

@@ -69,7 +69,8 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         @forelse ($users as $member)
-            <div class="app-card p-4 flex flex-col justify-between gap-3">
+            <div style="--motion-delay: {{ min($loop->index * 45, 360) }}ms"
+                 class="motion-enter app-card p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <p class="text-sm font-bold text-slate-900 truncate">{{ $member->name }}</p>

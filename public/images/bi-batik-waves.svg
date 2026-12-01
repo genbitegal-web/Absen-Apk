@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="goldWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D4A634" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#F2C94C" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="blueWave" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#D4A634" stop-opacity="0.2"/>
+    </linearGradient>
+    <pattern id="kawung" width="80" height="80" patternUnits="userSpaceOnUse">
+      <circle cx="40" cy="40" r="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="0" cy="0" r="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="80" cy="0" r="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="0" cy="80" r="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="80" cy="80" r="24" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="40" cy="40" r="3" fill="#F2C94C" fill-opacity="0.14"/>
+    </pattern>
+  </defs>
+
+  <!-- Subtle Nusantara Kawung geometric lattice -->
+  <rect width="1440" height="900" fill="url(#kawung)"/>
+
+  <!-- Concentric institutional rings (top-right & bottom-left) -->
+  <circle cx="1260" cy="140" r="260" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.2"/>
+  <circle cx="1260" cy="140" r="190" stroke="#F2C94C" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="6 8"/>
+  <circle cx="1260" cy="140" r="115" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="1"/>
+
+  <circle cx="150" cy="790" r="280" stroke="#38BDF8" stroke-opacity="0.12" stroke-width="1.2"/>
+  <circle cx="150" cy="790" r="200" stroke="#F2C94C" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="4 10"/>
+
+  <!-- Flowing Nusantara / BI ribbon waves -->
+  <path d="M-80 680 C 260 540, 580 790, 960 620 C 1200 510, 1340 540, 1520 460" stroke="url(#goldWave)" stroke-width="2.5"/>
+  <path d="M-80 730 C 280 590, 620 840, 1000 665 C 1220 560, 1360 590, 1520 515" stroke="url(#blueWave)" stroke-width="2"/>
+  <path d="M-80 230 C 240 120, 520 310, 880 180 C 1140 85, 1320 140, 1520 70" stroke="url(#blueWave)" stroke-width="1.5"/>
+</svg>

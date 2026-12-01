@@ -16,7 +16,8 @@
             @php
                 $isOpen = $event->status === \App\Enums\EventStatus::Open;
             @endphp
-            <div class="app-card p-4 flex flex-col justify-between gap-3">
+            <div style="--motion-delay: {{ min($loop->index * 45, 360) }}ms"
+                 class="motion-enter app-card p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-1.5">

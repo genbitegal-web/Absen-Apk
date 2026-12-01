@@ -5,7 +5,7 @@
 @section('content')
     <div class="space-y-4">
         <div>
-            <h2 class="text-lg font-bold text-slate-900">Registrasi Anggota</h2>
+            <h2 class="text-lg font-bold text-[#002B5B]">Registrasi Anggota</h2>
             <p class="text-xs text-slate-500 mt-0.5">Pilih komisariat perguruan tinggi Anda di wilayah kerja BI Tegal.</p>
         </div>
 

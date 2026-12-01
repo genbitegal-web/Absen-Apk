@@ -5,59 +5,62 @@
 
 @section('content')
     @if ($user->isAdmin())
-        {{-- ================= DASHBOARD ADMIN ================= --}}
+        {{-- ================= DASHBOARD ADMIN (BI BLUE HERO + MOTION) ================= --}}
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-8 app-card p-4 md:p-5 space-y-4">
+            <div class="motion-enter lg:col-span-8 bi-hero text-white rounded-3xl p-5 space-y-4 relative overflow-hidden">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-medium text-slate-500">Panel Pengelola</p>
-                        <h2 class="text-base md:text-lg font-bold text-slate-900 truncate">{{ $user->name }}</h2>
-                        <p class="text-xs text-slate-500 mt-0.5 truncate">
+                        <p class="text-[11px] font-medium text-sky-200 uppercase tracking-wider">Panel Pengelola</p>
+                        <h2 class="text-base md:text-lg font-bold text-white truncate mt-0.5">{{ $user->name }}</h2>
+                        <p class="text-xs text-sky-100 mt-0.5 truncate">
                             {{ $user->komisariat->name ?? 'Cakupan Korwil Tegal' }}
                             {{ $user->division ? '• Divisi ' . $user->division->label() : '' }}
                         </p>
                     </div>
-                    <div class="w-10 h-10 md:w-11 md:h-11 shrink-0 rounded-xl bg-slate-100 border border-slate-200 text-[#0B3964] flex items-center justify-center font-bold text-xs">
+                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs text-white flex items-center justify-center font-bold text-xs">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
-                    <div class="bg-slate-50 rounded-xl py-2.5 px-3 border border-slate-100">
-                        <p class="text-lg md:text-xl font-bold text-slate-900 tabular-nums leading-none">{{ $manageableEventsCount }}</p>
-                        <p class="text-[11px] text-slate-500 mt-1">Total Sesi</p>
+                <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/15">
+                    <div class="bg-white/12 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-white/20"
+                         x-data="numberTicker({{ $manageableEventsCount }})">
+                        <p class="text-lg md:text-2xl font-extrabold text-white tabular-nums leading-none" x-text="display">{{ $manageableEventsCount }}</p>
+                        <p class="text-[11px] text-sky-100 mt-1">Total Sesi</p>
                     </div>
-                    <div class="bg-emerald-50/70 rounded-xl py-2.5 px-3 border border-emerald-100">
-                        <p class="text-lg md:text-xl font-bold text-emerald-700 tabular-nums leading-none">{{ $openEventsCount }}</p>
-                        <p class="text-[11px] text-emerald-700/80 mt-1">Sesi Buka</p>
+                    <div class="bg-emerald-400/20 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-emerald-300/30"
+                         x-data="numberTicker({{ $openEventsCount }})">
+                        <p class="text-lg md:text-2xl font-extrabold text-emerald-200 tabular-nums leading-none" x-text="display">{{ $openEventsCount }}</p>
+                        <p class="text-[11px] text-emerald-100 mt-1">Sesi Buka</p>
                     </div>
-                    <div class="bg-slate-50 rounded-xl py-2.5 px-3 border border-slate-100">
-                        <p class="text-lg md:text-xl font-bold text-[#0B3964] tabular-nums leading-none">{{ $managedMembersCount }}</p>
-                        <p class="text-[11px] text-slate-500 mt-1">Anggota</p>
+                    <div class="bg-white/12 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-white/20"
+                         x-data="numberTicker({{ $managedMembersCount }})">
+                        <p class="text-lg md:text-2xl font-extrabold text-[#F2C94C] tabular-nums leading-none" x-text="display">{{ $managedMembersCount }}</p>
+                        <p class="text-[11px] text-sky-100 mt-1">Anggota</p>
                     </div>
                 </div>
             </div>
 
             {{-- Aksi Cepat Admin --}}
-            <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5">
+            <div class="motion-enter lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5" style="--motion-delay: 80ms">
                 <button type="button" @click="openCreateModal = true"
-                        class="group app-card p-3.5 md:p-4 text-left hover:border-[#0B3964]/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex lg:items-center flex-col lg:flex-row gap-2.5 lg:gap-3">
-                    <span class="inline-flex w-10 h-10 rounded-full bg-[#0B3964] text-white items-center justify-center shrink-0 shadow-[0_4px_12px_-2px_rgba(11,57,100,0.35)] ring-1 ring-inset ring-white/20 group-hover:scale-105 transition">
+                        class="group app-card p-3.5 md:p-4 text-left hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex lg:items-center flex-col lg:flex-row gap-2.5 lg:gap-3">
+                    <span class="inline-flex w-10 h-10 rounded-full bg-gradient-to-br from-[#0066B2] to-[#003366] text-white items-center justify-center shrink-0 shadow-[0_6px_14px_-2px_rgba(0,75,135,0.4)] ring-1 ring-inset ring-white/25 group-hover:scale-110 transition">
                         <x-lucide-calendar-plus class="w-4 h-4" />
                     </span>
                     <div>
-                        <p class="text-xs font-bold text-slate-900">Buat Sesi Baru</p>
-                        <p class="text-[11px] text-slate-500">Terbitkan QR anggota</p>
+                        <p class="text-xs font-bold text-[#002B5B]">Buat Sesi Baru</p>
+                        <p class="text-[11px] text-slate-500">Offline QR / Online</p>
                     </div>
                 </button>
 
                 <a href="{{ route('users.index') }}"
-                   class="group app-card p-3.5 md:p-4 text-left hover:border-emerald-600/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex lg:items-center flex-col lg:flex-row gap-2.5 lg:gap-3">
-                    <span class="inline-flex w-10 h-10 rounded-full bg-emerald-600 text-white items-center justify-center shrink-0 shadow-[0_4px_12px_-2px_rgba(5,150,105,0.35)] ring-1 ring-inset ring-white/20 group-hover:scale-105 transition">
+                   class="group app-card p-3.5 md:p-4 text-left hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 flex lg:items-center flex-col lg:flex-row gap-2.5 lg:gap-3">
+                    <span class="inline-flex w-10 h-10 rounded-full bg-gradient-to-br from-[#0072CE] to-[#004B87] text-white items-center justify-center shrink-0 shadow-[0_6px_14px_-2px_rgba(0,114,206,0.4)] ring-1 ring-inset ring-white/25 group-hover:scale-110 transition">
                         <x-lucide-user-plus class="w-4 h-4" />
                     </span>
                     <div>
-                        <p class="text-xs font-bold text-slate-900">Kelola Anggota</p>
+                        <p class="text-xs font-bold text-[#002B5B]">Kelola Anggota</p>
                         <p class="text-[11px] text-slate-500">Tambah &amp; atur role</p>
                     </div>
                 </a>
@@ -137,56 +140,174 @@
             </div>
         </section>
 
-        {{-- Statistik Keaktifan Setiap Komisariat (Khusus Admin Korwil) --}}
-        @if ($user->isAdminKorwil() && $komisariatStats->isNotEmpty())
-            <section class="space-y-3">
-                <div class="flex items-center justify-between px-0.5">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Statistik Keaktifan Komisariat</h3>
-                    <span class="text-[11px] text-slate-500">{{ $komisariatStats->count() }} Komisariat</span>
-                </div>
+        @php
+            $rateTone = static function (int $rate, bool $isSelected = false): array {
+                if ($isSelected) {
+                    return [
+                        'vertical' => 'bg-gradient-to-t from-[#00234A] via-[#005CA8] to-[#F2C94C] shadow-[0_8px_22px_-4px_rgba(212,166,52,0.5)]',
+                        'horizontal' => 'bg-gradient-to-r from-[#00234A] via-[#005CA8] to-[#F2C94C]',
+                        'pill' => 'bg-[#002B5B] text-[#F2C94C] border border-[#F2C94C]/50 ring-2 ring-[#F2C94C]/30',
+                        'text' => 'text-[#002B5B]',
+                    ];
+                }
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    @foreach ($komisariatStats as $kStat)
-                        @php
-                            $kom = $kStat['komisariat'];
-                            $isSelected = $filterKomisariat === $kom->id;
-                        @endphp
-                        <a href="{{ route('dashboard', array_filter(['komisariat_id' => $isSelected ? null : $kom->id, 'member_q' => $memberSearch])) }}"
-                           class="app-card p-4 space-y-3 hover:border-[#0B3964]/40 transition {{ $isSelected ? 'ring-2 ring-[#0B3964]' : '' }}">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-[#0B3964] border border-slate-200">
-                                        {{ $kom->code }}
-                                    </span>
-                                    <p class="text-xs font-bold text-slate-900 truncate mt-1.5">{{ $kom->university }}</p>
-                                </div>
-                                <span class="text-base font-extrabold tabular-nums {{ $kStat['rate'] >= 75 ? 'text-emerald-700' : ($kStat['rate'] >= 50 ? 'text-[#0B3964]' : 'text-amber-700') }}">
-                                    {{ $kStat['rate'] }}%
+                if ($rate >= 75) {
+                    return [
+                        'vertical' => 'bg-gradient-to-t from-[#065F46] via-[#059669] to-[#34D399] shadow-[0_8px_22px_-4px_rgba(16,185,129,0.42)]',
+                        'horizontal' => 'bg-gradient-to-r from-[#047857] via-[#10B981] to-[#34D399]',
+                        'pill' => 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                        'text' => 'text-emerald-700',
+                    ];
+                }
+
+                if ($rate >= 50) {
+                    return [
+                        'vertical' => 'bg-gradient-to-t from-[#002B5B] via-[#0066B2] to-[#38BDF8] shadow-[0_8px_22px_-4px_rgba(0,114,206,0.42)]',
+                        'horizontal' => 'bg-gradient-to-r from-[#003B73] via-[#0066B2] to-[#38BDF8]',
+                        'pill' => 'bg-[#EBF4FF] text-[#004B87] border border-[#0066B2]/25',
+                        'text' => 'text-[#004B87]',
+                    ];
+                }
+
+                if ($rate > 0) {
+                    return [
+                        'vertical' => 'bg-gradient-to-t from-[#B45309] via-[#D4A634] to-[#FDE047] shadow-[0_8px_20px_-4px_rgba(212,166,52,0.42)]',
+                        'horizontal' => 'bg-gradient-to-r from-[#B45309] via-[#D4A634] to-[#FACC15]',
+                        'pill' => 'bg-amber-50 text-amber-800 border border-amber-200',
+                        'text' => 'text-amber-700',
+                    ];
+                }
+
+                return [
+                    'vertical' => 'bg-gradient-to-r from-[#004B87]/35 via-[#38BDF8]/45 to-[#004B87]/35',
+                    'horizontal' => 'bg-slate-300',
+                    'pill' => 'bg-white text-slate-500 border border-slate-200',
+                    'text' => 'text-slate-500',
+                ];
+            };
+        @endphp
+
+        {{-- Statistik Keaktifan Setiap Komisariat — Diagram Batang Vertikal Mewah (Khusus Admin Korwil) --}}
+        @if ($user->isAdminKorwil() && $komisariatStats->isNotEmpty())
+            @php
+                $avgKomisariatRate = (int) round($komisariatStats->avg('rate') ?? 0);
+                $totalKomisariatMembers = (int) $komisariatStats->sum('members_count');
+            @endphp
+            <section class="motion-enter space-y-3" style="--motion-delay: 120ms">
+                <div class="bi-chart-card">
+                    <div class="h-1 bg-gradient-to-r from-[#D4A634] via-[#F2C94C] to-[#0085E6]"></div>
+
+                    <div class="p-4 sm:p-6 space-y-5">
+                        {{-- Header Diagram --}}
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#0066B2]">Ringkasan Komisariat</p>
+                                <h3 class="text-sm sm:text-base font-extrabold text-[#002B5B] mt-0.5">Statistik Keaktifan Komisariat</h3>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#004B87]/[0.08] text-[#003B73] border border-[#004B87]/15 font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#0066B2]"></span>
+                                    Rata-rata: <strong class="font-extrabold">{{ $avgKomisariatRate }}%</strong>
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#D4A634]"></span>
+                                    {{ $totalKomisariatMembers }} Anggota • {{ $komisariatStats->count() }} Komsat
                                 </span>
                             </div>
+                        </div>
 
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full rounded-full transition-all duration-300 {{ $kStat['rate'] >= 75 ? 'bg-emerald-600' : ($kStat['rate'] >= 50 ? 'bg-[#0B3964]' : 'bg-amber-500') }}"
-                                     style="width: {{ $kStat['rate'] }}%"></div>
+                        {{-- Stage Diagram Batang Vertikal --}}
+                        <div class="relative rounded-2xl bg-gradient-to-b from-[#F2F7FE] via-[#F8FBFF] to-white border border-[#004B87]/10 px-3 sm:px-6 pt-6 pb-4">
+                            {{-- Garis Referensi Sumbu Y (0% - 100%) --}}
+                            <div class="pointer-events-none absolute inset-x-3 sm:inset-x-6 top-[58px] bottom-[88px] flex flex-col justify-between">
+                                @foreach ([100, 75, 50, 25, 0] as $tick)
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-8 text-right font-mono text-[9.5px] text-slate-400 tabular-nums shrink-0">{{ $tick }}%</span>
+                                        <div class="flex-1 border-b {{ $tick === 0 ? 'border-solid border-[#004B87]/25' : 'border-dashed border-[#004B87]/12' }}"></div>
+                                    </div>
+                                @endforeach
                             </div>
 
-                            <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums pt-1 border-t border-slate-100">
-                                <span>{{ $kStat['members_count'] }} anggota</span>
-                                <span>{{ $kStat['hadir_count'] }}/{{ $kStat['eligible_count'] }} hadir</span>
+                            {{-- Batang Komisariat --}}
+                            <div class="relative z-10 pl-9 sm:pl-11 grid gap-2 sm:gap-5 items-end"
+                                 style="grid-template-columns: repeat({{ $komisariatStats->count() }}, minmax(0, 1fr))">
+                                @foreach ($komisariatStats as $kStat)
+                                    @php
+                                        $kom = $kStat['komisariat'];
+                                        $rate = (int) $kStat['rate'];
+                                        $isSelected = $filterKomisariat === $kom->id;
+                                        $tone = $rateTone($rate, $isSelected);
+                                    @endphp
+                                    <a href="{{ route('dashboard', array_filter(['komisariat_id' => $isSelected ? null : $kom->id, 'member_q' => $memberSearch])) }}"
+                                       title="{{ $kom->university }} — {{ $kStat['hadir_count'] }}/{{ $kStat['eligible_count'] }} hadir"
+                                       class="group flex flex-col items-center focus:outline-none">
+
+                                        {{-- Nilai Persentase Di Atas Batang --}}
+                                        <span x-data="numberTicker({{ $rate }}, '%')" x-text="`${display}${suffix}`"
+                                              class="mb-2 px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-display font-extrabold tabular-nums shadow-xs transition-transform duration-200 group-hover:-translate-y-0.5 {{ $tone['pill'] }}">
+                                            {{ $rate }}%
+                                        </span>
+
+                                        {{-- Pilar Kaca Vertikal --}}
+                                        <div class="w-11 sm:w-16 md:w-20 h-44 sm:h-52 rounded-2xl bg-white/85 backdrop-blur-xs border {{ $isSelected ? 'border-[#D4A634] ring-2 ring-[#F2C94C]/35' : 'border-[#004B87]/12 group-hover:border-[#0066B2]/40' }} shadow-[inset_0_2px_8px_rgba(0,43,91,0.06)] p-1 flex items-end relative overflow-hidden transition-all duration-200 group-hover:shadow-[0_12px_24px_-8px_rgba(0,75,135,0.2)]">
+                                            <div x-data="progressFill({{ $rate }}, {{ $loop->index * 90 + 60 }})"
+                                                 class="w-full rounded-xl relative overflow-hidden transition-all duration-700 ease-out {{ $tone['vertical'] }}"
+                                                 :style="width > 0 ? `height: ${width}%` : 'height: 7px'">
+                                                <div class="absolute inset-0 bi-bar-gloss pointer-events-none"></div>
+                                                <div class="absolute inset-x-0 top-0 h-[2px] bg-white/60 pointer-events-none"></div>
+                                            </div>
+                                        </div>
+
+                                        {{-- Label Sumbu X --}}
+                                        <div class="h-[68px] pt-2.5 w-full text-center flex flex-col items-center justify-start">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-display font-bold tracking-wide transition-colors {{ $isSelected ? 'bg-[#002B5B] text-[#F2C94C]' : 'bg-[#004B87]/10 text-[#002B5B] group-hover:bg-[#004B87] group-hover:text-white' }}">
+                                                {{ $kom->code }}
+                                            </span>
+                                            <p class="text-[10px] font-medium text-slate-600 truncate max-w-full mt-1 px-0.5">
+                                                {{ $kom->university }}
+                                            </p>
+                                            <p class="font-mono text-[9.5px] text-slate-400 tabular-nums truncate max-w-full">
+                                                {{ $kStat['members_count'] }} agt • {{ $kStat['hadir_count'] }}/{{ $kStat['eligible_count'] }}
+                                            </p>
+                                        </div>
+                                    </a>
+                                @endforeach
                             </div>
-                        </a>
-                    @endforeach
+                        </div>
+
+                        {{-- Legenda & Panduan Interaksi --}}
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-[#059669] to-[#34D399]"></span>
+                                    Optimal (&ge;75%)
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-[#003B73] to-[#38BDF8]"></span>
+                                    Baik (50–74%)
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-[#B45309] to-[#FDE047]"></span>
+                                    Perlu Dorongan (&lt;50%)
+                                </span>
+                            </div>
+                            <span class="text-[10.5px] text-[#004B87]/75 font-medium">
+                                Klik batang komisariat untuk memfilter anggota
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </section>
         @endif
 
-        {{-- Statistik Keaktifan Setiap Anggota --}}
-        <section class="space-y-3">
+        {{-- Statistik Keaktifan Setiap Anggota — Diagram Batang Horizontal Mewah --}}
+        <section class="motion-enter space-y-3" style="--motion-delay: 180ms">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 px-0.5">
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Statistik Keaktifan Anggota</h3>
                     <p class="text-[11px] text-slate-500 mt-0.5">
-                        Menampilkan persentase kehadiran anggota pada kegiatan yang sesuai cakupan.
+                        Diagram perbandingan persentase kehadiran anggota sesuai cakupan kegiatan.
                     </p>
                 </div>
 
@@ -218,134 +339,117 @@
                 </div>
             @endif
 
-            {{-- Desktop Table --}}
-            <div class="hidden md:block app-card overflow-hidden">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            <th class="px-4 py-3">Anggota</th>
-                            <th class="px-4 py-3">Komisariat &amp; Divisi</th>
-                            <th class="px-4 py-3 text-center">Hadir / Sesi</th>
-                            <th class="px-4 py-3 text-center">Izin / Sakit</th>
-                            <th class="px-4 py-3">Keaktifan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-xs">
-                        @forelse ($memberStats as $row)
-                            @php
-                                $m = $row['user'];
-                                $rate = $row['rate'];
-                            @endphp
-                            <tr class="hover:bg-slate-50/70">
-                                <td class="px-4 py-3">
-                                    <p class="font-bold text-slate-900">{{ $m->name }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $m->member_code ?? $m->email }}</p>
-                                </td>
-                                <td class="px-4 py-3">
-                                    <span class="font-semibold text-slate-800">{{ $m->komisariat->code ?? '-' }}</span>
-                                    @if ($m->division)
-                                        <span class="text-slate-500">• {{ $m->division->label() }}</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-3 text-center font-semibold text-slate-800 tabular-nums">
-                                    {{ $row['hadir_count'] }} / {{ $row['eligible_count'] }}
-                                </td>
-                                <td class="px-4 py-3 text-center text-slate-600 tabular-nums">
-                                    {{ $row['izin_count'] }}
-                                </td>
-                                <td class="px-4 py-3 w-48">
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                                            <div class="h-full rounded-full {{ $rate >= 75 ? 'bg-emerald-600' : ($rate >= 50 ? 'bg-[#0B3964]' : 'bg-amber-500') }}"
-                                                 style="width: {{ $rate }}%"></div>
-                                        </div>
-                                        <span class="w-10 text-right font-bold tabular-nums {{ $rate >= 75 ? 'text-emerald-700' : ($rate >= 50 ? 'text-[#0B3964]' : 'text-amber-700') }}">
-                                            {{ $rate }}%
-                                        </span>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-xs text-slate-500">
-                                    Belum ada anggota untuk ditampilkan statistik keaktifannya.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+            {{-- Diagram Batang Horizontal Anggota (Responsif Desktop & Mobile) --}}
+            <div class="bi-chart-card">
+                {{-- Skala Sumbu Horizontal Desktop --}}
+                <div class="hidden sm:grid sm:grid-cols-12 items-center gap-4 px-5 py-3 bg-gradient-to-r from-[#F3F8FE] to-white border-b border-[#004B87]/10">
+                    <div class="sm:col-span-4 text-[10.5px] font-bold uppercase tracking-wider text-[#003B73]/80">
+                        Anggota &amp; Komisariat
+                    </div>
+                    <div class="sm:col-span-6 pr-12 flex items-center justify-between font-mono text-[10px] text-slate-400 tabular-nums">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="sm:col-span-2 text-right text-[10.5px] font-bold uppercase tracking-wider text-[#003B73]/80">
+                         Kehadiran
+                    </div>
+                </div>
 
-            {{-- Mobile Card List --}}
-            <div class="md:hidden space-y-2.5">
-                @forelse ($memberStats as $row)
-                    @php
-                        $m = $row['user'];
-                        $rate = $row['rate'];
-                    @endphp
-                    <div class="app-card p-3.5 space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-900 truncate">{{ $m->name }}</p>
-                                <p class="text-[11px] text-slate-500 truncate">
-                                    {{ $m->komisariat->code ?? '-' }}
-                                    @if ($m->division) • Divisi {{ $m->division->label() }} @endif
-                                    @if ($m->member_code) • {{ $m->member_code }} @endif
-                                </p>
+                <div class="divide-y divide-[#004B87]/8">
+                    @forelse ($memberStats as $row)
+                        @php
+                            $m = $row['user'];
+                            $rate = (int) $row['rate'];
+                            $tone = $rateTone($rate);
+                            $rank = ($memberStats->currentPage() - 1) * $memberStats->perPage() + $loop->iteration;
+                        @endphp
+                        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2.5 sm:gap-4 px-4 sm:px-5 py-3.5 hover:bg-[#F5F9FF]/80 transition-colors">
+                            {{-- Identitas Anggota --}}
+                            <div class="sm:col-span-4 flex items-center gap-3 min-w-0">
+                                <span class="w-7 h-7 rounded-xl shrink-0 flex items-center justify-center font-mono text-[11px] font-bold tabular-nums
+                                    {{ $rank === 1 ? 'bg-gradient-to-br from-[#FEF08A] to-[#D4A634] text-[#00234A] shadow-xs' : ($rank <= 3 ? 'bg-[#004B87]/12 text-[#003B73] border border-[#004B87]/20' : 'bg-slate-100 text-slate-500') }}">
+                                    #{{ $rank }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 truncate">{{ $m->name }}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">
+                                        {{ $m->komisariat->code ?? '-' }}
+                                        @if ($m->division) • {{ $m->division->label() }} @endif
+                                        @if ($m->member_code) • {{ $m->member_code }} @endif
+                                    </p>
+                                </div>
                             </div>
-                            <span class="shrink-0 text-xs font-extrabold tabular-nums px-2 py-0.5 rounded-full {{ $rate >= 75 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($rate >= 50 ? 'bg-slate-100 text-[#0B3964]' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">
-                                {{ $rate }}%
-                            </span>
-                        </div>
 
-                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div class="h-full rounded-full {{ $rate >= 75 ? 'bg-emerald-600' : ($rate >= 50 ? 'bg-[#0B3964]' : 'bg-amber-500') }}"
-                                 style="width: {{ $rate }}%"></div>
-                        </div>
+                            {{-- Batang Horizontal Glossy --}}
+                            <div class="sm:col-span-6 flex items-center gap-2.5" x-data="progressFill({{ $rate }}, {{ $loop->index * 45 + 60 }})">
+                                <div class="flex-1 h-4.5 rounded-full bg-slate-100 border border-[#004B87]/10 shadow-inner p-0.5 relative overflow-hidden flex items-center">
+                                    {{-- Garis Grid 25%, 50%, 75% --}}
+                                    <span class="pointer-events-none absolute left-1/4 inset-y-0 border-l border-dashed border-[#004B87]/12"></span>
+                                    <span class="pointer-events-none absolute left-1/2 inset-y-0 border-l border-dashed border-[#004B87]/15"></span>
+                                    <span class="pointer-events-none absolute left-3/4 inset-y-0 border-l border-dashed border-[#004B87]/12"></span>
 
-                        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
-                            <span>Hadir: <strong class="text-slate-800">{{ $row['hadir_count'] }} / {{ $row['eligible_count'] }}</strong> sesi</span>
-                            <span>Izin/Sakit: {{ $row['izin_count'] }}</span>
+                                    <div class="relative z-10 h-full rounded-full overflow-hidden transition-all duration-700 ease-out {{ $tone['horizontal'] }}"
+                                         :style="width > 0 ? `width: ${width}%` : 'width: 6px'">
+                                        <div class="absolute inset-0 bi-bar-gloss pointer-events-none"></div>
+                                    </div>
+                                </div>
+
+                                <span class="w-11 text-right text-xs font-display font-extrabold tabular-nums {{ $tone['text'] }}">
+                                    {{ $rate }}%
+                                </span>
+                            </div>
+
+                            {{-- Detail Sesi --}}
+                            <div class="sm:col-span-2 flex sm:flex-col items-center sm:items-end justify-between text-[11px] tabular-nums">
+                                <span class="font-semibold text-slate-800">{{ $row['hadir_count'] }} / {{ $row['eligible_count'] }} hadir</span>
+                                <span class="text-slate-400">Izin/Sakit: {{ $row['izin_count'] }}</span>
+                            </div>
                         </div>
-                    </div>
-                @empty
-                    <div class="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-300 text-xs text-slate-500">
-                        Belum ada anggota untuk ditampilkan statistik keaktifannya.
-                    </div>
-                @endforelse
+                    @empty
+                        <div class="px-4 py-8 text-center text-xs text-slate-500">
+                            Belum ada anggota untuk ditampilkan statistik keaktifannya.
+                        </div>
+                    @endforelse
+                </div>
             </div>
 
             {{ $memberStats->links() }}
         </section>
     @else
-        {{-- ================= DASHBOARD ANGGOTA BIASA ================= --}}
-        <section class="app-card p-4 md:p-5 space-y-4">
+        {{-- ================= DASHBOARD ANGGOTA BIASA (BI BLUE HERO + MOTION) ================= --}}
+        <section class="motion-enter bi-hero text-white rounded-3xl p-5 space-y-4">
             <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[11px] font-medium text-slate-500">Anggota Aktif</p>
-                    <h2 class="text-base md:text-lg font-bold text-slate-900 truncate">{{ $user->name }}</h2>
-                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                    <p class="text-[11px] font-medium text-sky-200 uppercase tracking-wider">Anggota Aktif</p>
+                    <h2 class="text-base md:text-lg font-bold text-white truncate mt-0.5">{{ $user->name }}</h2>
+                    <p class="text-xs text-sky-100 mt-0.5 truncate">
                         {{ $user->member_code ? $user->member_code . ' • ' : '' }}{{ $user->komisariat->name ?? 'GenBI Tegal' }}
                         {{ $user->division ? '• Divisi ' . $user->division->label() : '' }}
                     </p>
                 </div>
-                <div class="w-10 h-10 md:w-11 md:h-11 shrink-0 rounded-xl bg-[#0B3964] text-white flex items-center justify-center font-bold text-xs">
+                <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs text-white flex items-center justify-center font-bold text-xs">
                     {{ strtoupper(substr($user->name, 0, 2)) }}
                 </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
-                <div class="bg-emerald-50/70 rounded-xl py-2.5 px-3 border border-emerald-100">
-                    <p class="text-lg md:text-xl font-bold text-emerald-700 tabular-nums leading-none">{{ $hadirCount }}</p>
-                    <p class="text-[11px] text-emerald-700/80 mt-1">Hadir</p>
+            <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/15">
+                <div class="bg-emerald-400/20 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-emerald-300/30"
+                     x-data="numberTicker({{ $hadirCount }})">
+                    <p class="text-lg md:text-2xl font-extrabold text-emerald-200 tabular-nums leading-none" x-text="display">{{ $hadirCount }}</p>
+                    <p class="text-[11px] text-emerald-100 mt-1">Hadir</p>
                 </div>
-                <div class="bg-amber-50/70 rounded-xl py-2.5 px-3 border border-amber-100">
-                    <p class="text-lg md:text-xl font-bold text-amber-700 tabular-nums leading-none">{{ $izinCount }}</p>
-                    <p class="text-[11px] text-amber-700/80 mt-1">Izin / Sakit</p>
+                <div class="bg-amber-400/20 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-amber-300/30"
+                     x-data="numberTicker({{ $izinCount }})">
+                    <p class="text-lg md:text-2xl font-extrabold text-amber-200 tabular-nums leading-none" x-text="display">{{ $izinCount }}</p>
+                    <p class="text-[11px] text-amber-100 mt-1">Izin / Sakit</p>
                 </div>
-                <div class="bg-slate-50 rounded-xl py-2.5 px-3 border border-slate-100">
-                    <p class="text-lg md:text-xl font-bold text-[#0B3964] tabular-nums leading-none">{{ $attendanceRate }}%</p>
-                    <p class="text-[11px] text-slate-500 mt-1">Keaktifan</p>
+                <div class="bg-white/12 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-white/20"
+                     x-data="numberTicker({{ $attendanceRate }}, '%')">
+                    <p class="text-lg md:text-2xl font-extrabold text-white tabular-nums leading-none" x-text="`${display}${suffix}`">{{ $attendanceRate }}%</p>
+                    <p class="text-[11px] text-sky-100 mt-1">Keaktifan</p>
                 </div>
             </div>
         </section>

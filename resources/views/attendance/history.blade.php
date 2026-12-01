@@ -24,7 +24,8 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             @forelse ($attendances as $attendance)
-                <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3">
+                <div style="--motion-delay: {{ min($loop->index * 45, 360) }}ms"
+                     class="motion-enter app-card p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <span class="text-[10px] font-bold uppercase text-[#0B3964]">
                             {{ $attendance->event->level === \App\Enums\EventLevel::Korwil ? 'Korwil Tegal' : ($attendance->event->komisariat->code ?? 'Komisariat') }}
