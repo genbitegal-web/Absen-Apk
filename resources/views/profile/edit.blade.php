@@ -1,15 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Profil - Absensi GenBI Tegal')
+@section('title', 'Profil - GENDIS')
 @section('page_heading', 'Profil Akun')
 
 @section('content')
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-start">
         <div class="lg:col-span-5 space-y-4">
             <div class="app-card p-4 md:p-5 flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-[#0B3964] text-white flex items-center justify-center font-bold text-base shrink-0">
-                    {{ strtoupper(substr($user->name, 0, 2)) }}
-                </div>
+                <x-user-avatar :user="$user" size="xl" shape="rounded" class="ring-2 ring-[#004B87]/20 shadow-sm" />
                 <div class="min-w-0">
                     <h2 class="text-sm font-bold text-slate-900 truncate">{{ $user->name }}</h2>
                     <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
@@ -17,6 +15,7 @@
                         {{ $user->role->label() }}
                         {{ $user->komisariat ? '• ' . $user->komisariat->code : '' }}
                         {{ $user->division ? '• Divisi ' . $user->division->label() : '' }}
+                        {{ $user->ministry ? '• ' . $user->ministry->label() : '' }}
                     </span>
                 </div>
             </div>
@@ -31,11 +30,40 @@
         </div>
 
         <div class="lg:col-span-7 space-y-4 md:space-y-6">
-            <form action="{{ route('profile.update') }}" method="POST" class="app-card p-4 md:p-5 space-y-3.5">
+            <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data"
+                  x-data="{ previewUrl: @js($user->avatarUrl()), pickFile(e) { const f = e.target.files[0]; if (f) this.previewUrl = URL.createObjectURL(f); } }"
+                  class="app-card p-4 md:p-5 space-y-3.5">
                 @csrf
                 @method('PATCH')
 
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Data Keanggotaan</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Data Keanggotaan &amp; Foto Profil</h3>
+
+                <div class="flex flex-wrap items-center gap-3.5 p-3 rounded-2xl bg-[#F4F8FE] border border-[#004B87]/12">
+                    <template x-if="previewUrl">
+                        <img :src="previewUrl" alt="Preview foto profil"
+                             class="w-14 h-14 rounded-2xl object-cover ring-2 ring-[#004B87]/25 shrink-0 bg-[#002B5B]">
+                    </template>
+                    <template x-if="!previewUrl">
+                        <span class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#005CA8] to-[#00234A] text-white inline-flex items-center justify-center font-display font-bold text-base shrink-0">
+                            {{ $user->initials() }}
+                        </span>
+                    </template>
+
+                    <div class="flex-1 min-w-[180px] space-y-1.5">
+                        <label class="block text-xs font-semibold text-[#002B5B]">Foto Profil</label>
+                        <input type="file" name="avatar" accept="image/*" @change="pickFile"
+                               class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#004B87] file:text-white hover:file:bg-[#003B73] cursor-pointer">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                            <span>JPG / PNG / WEBP, maks. 2 MB</span>
+                            @if ($user->avatar_path)
+                                <label class="inline-flex items-center gap-1 text-rose-600 font-medium cursor-pointer">
+                                    <input type="checkbox" name="remove_avatar" value="1" class="rounded border-slate-300 text-rose-600">
+                                    <span>Hapus foto</span>
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>

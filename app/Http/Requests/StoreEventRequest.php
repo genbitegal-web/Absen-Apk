@@ -6,6 +6,7 @@ use App\Enums\Division;
 use App\Enums\EventLevel;
 use App\Enums\EventMode;
 use App\Enums\EventStatus;
+use App\Enums\KorwilMinistry;
 use App\Models\Event;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,15 @@ class StoreEventRequest extends FormRequest
                 'is_all_komisariats' => false,
                 'target_komisariat_ids' => [],
             ]);
+        } elseif ($user->isAdminKementerian()) {
+            $this->merge([
+                'level' => EventLevel::Kementerian->value,
+                'ministry' => $user->ministry?->value,
+                'komisariat_id' => null,
+                'division' => null,
+                'is_all_komisariats' => false,
+                'target_komisariat_ids' => [],
+            ]);
         } elseif ($user->isAdminDivisi()) {
             $this->merge([
                 'level' => EventLevel::Divisi->value,
@@ -51,6 +61,7 @@ class StoreEventRequest extends FormRequest
     {
         $level = $this->input('level');
         $isKorwil = $level === EventLevel::Korwil->value;
+        $isKementerian = $level === EventLevel::Kementerian->value;
         $isDivisi = $level === EventLevel::Divisi->value;
 
         return [
@@ -59,7 +70,7 @@ class StoreEventRequest extends FormRequest
             'level' => ['required', Rule::enum(EventLevel::class)],
             'mode' => ['nullable', Rule::enum(EventMode::class)],
             'komisariat_id' => [
-                Rule::requiredIf(! $isKorwil),
+                Rule::requiredIf(! $isKorwil && ! $isKementerian),
                 'nullable',
                 'exists:komisariats,id',
             ],
@@ -68,8 +79,14 @@ class StoreEventRequest extends FormRequest
                 'nullable',
                 Rule::enum(Division::class),
             ],
+            'ministry' => [
+                Rule::requiredIf($isKementerian),
+                'nullable',
+                Rule::enum(KorwilMinistry::class),
+            ],
             'is_all_komisariats' => ['boolean'],
             'is_division_only' => ['boolean'],
+            'is_ministry_only' => ['boolean'],
             'require_proof' => ['boolean'],
             'target_komisariat_ids' => ['nullable', 'array'],
             'target_komisariat_ids.*' => ['integer', 'exists:komisariats,id'],

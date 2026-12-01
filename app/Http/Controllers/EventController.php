@@ -8,6 +8,7 @@ use App\Enums\Division;
 use App\Enums\EventLevel;
 use App\Enums\EventMode;
 use App\Enums\EventStatus;
+use App\Enums\KorwilMinistry;
 use App\Http\Requests\StoreEventRequest;
 use App\Models\Attendance;
 use App\Models\Event;
@@ -44,7 +45,7 @@ class EventController extends Controller
             ])
             ->withCount('attendances')
             ->visibleTo($user)
-            ->when(in_array($filterLevel, ['korwil', 'komisariat', 'divisi'], true), function ($q) use ($filterLevel) {
+            ->when(in_array($filterLevel, ['korwil', 'kementerian', 'komisariat', 'divisi'], true), function ($q) use ($filterLevel) {
                 $q->where('level', $filterLevel);
             })
             ->orderByRaw("CASE WHEN status = 'open' THEN 0 WHEN status = 'draft' THEN 1 ELSE 2 END")
@@ -71,10 +72,15 @@ class EventController extends Controller
             $level = EventLevel::from($validated['level']);
             $mode = EventMode::from($validated['mode'] ?? EventMode::Offline->value);
             $isKorwil = $level === EventLevel::Korwil;
+            $isKementerian = $level === EventLevel::Kementerian;
             $isDivisi = $level === EventLevel::Divisi;
 
-            if ($user->isAdminKomisariat() && ($isKorwil || (int) $validated['komisariat_id'] !== $user->komisariat_id)) {
+            if ($user->isAdminKomisariat() && ($isKorwil || $isKementerian || (int) $validated['komisariat_id'] !== $user->komisariat_id)) {
                 abort(403, 'Admin Komisariat hanya dapat membuat kegiatan untuk komisariatnya sendiri.');
+            }
+
+            if ($user->isAdminKementerian() && (! $isKementerian || ($validated['ministry'] ?? null) !== $user->ministry?->value)) {
+                abort(403, 'Admin Kementerian hanya dapat membuat kegiatan untuk kementeriannya sendiri.');
             }
 
             if ($user->isAdminDivisi() && (! $isDivisi || (int) $validated['komisariat_id'] !== $user->komisariat_id || ($validated['division'] ?? null) !== $user->division?->value)) {
@@ -87,16 +93,19 @@ class EventController extends Controller
 
             $isAllKomisariats = $isKorwil ? (bool) ($validated['is_all_komisariats'] ?? false) : false;
             $isDivisionOnly = $isDivisi ? (bool) ($validated['is_division_only'] ?? false) : false;
+            $isMinistryOnly = $isKementerian ? (bool) ($validated['is_ministry_only'] ?? false) : false;
 
             $event = Event::create([
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
                 'level' => $level,
                 'mode' => $mode,
-                'komisariat_id' => $isKorwil ? null : $validated['komisariat_id'],
+                'komisariat_id' => ($isKorwil || $isKementerian) ? null : $validated['komisariat_id'],
                 'division' => $isDivisi ? Division::from($validated['division']) : null,
+                'ministry' => $isKementerian ? KorwilMinistry::from($validated['ministry']) : null,
                 'is_all_komisariats' => $isAllKomisariats,
                 'is_division_only' => $isDivisionOnly,
+                'is_ministry_only' => $isMinistryOnly,
                 'require_proof' => $mode === EventMode::Online ? (bool) ($validated['require_proof'] ?? false) : false,
                 'created_by' => $user->id,
                 'location' => $validated['location'] ?? null,

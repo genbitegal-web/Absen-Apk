@@ -25,6 +25,15 @@ class EventPolicy
                     && $event->targetKomisariats()->where('komisariats.id', $user->komisariat_id)->exists());
         }
 
+        if ($event->level === EventLevel::Kementerian) {
+            if ($user->isAdminKementerian()) {
+                return $user->ministry !== null && $event->ministry === $user->ministry;
+            }
+
+            return ! $event->is_ministry_only
+                || ($user->ministry !== null && $event->ministry === $user->ministry);
+        }
+
         if ($user->komisariat_id === null || $event->komisariat_id !== $user->komisariat_id) {
             return false;
         }
@@ -51,6 +60,10 @@ class EventPolicy
             return $user->komisariat_id !== null;
         }
 
+        if ($user->isAdminKementerian()) {
+            return $user->ministry !== null;
+        }
+
         return $user->isAdminDivisi()
             && $user->komisariat_id !== null
             && $user->division !== null;
@@ -60,6 +73,12 @@ class EventPolicy
     {
         if ($user->isAdminKorwil()) {
             return true;
+        }
+
+        if ($user->isAdminKementerian()) {
+            return $event->level === EventLevel::Kementerian
+                && $user->ministry !== null
+                && $event->ministry === $user->ministry;
         }
 
         if ($user->isAdminKomisariat()) {
@@ -90,6 +109,11 @@ class EventPolicy
         }
 
         if ($targetMember !== null) {
+            if ($event->level === EventLevel::Kementerian) {
+                return ! $event->is_ministry_only
+                    || ($targetMember->ministry !== null && $targetMember->ministry === $event->ministry);
+            }
+
             if ($targetMember->komisariat_id !== $user->komisariat_id) {
                 return false;
             }

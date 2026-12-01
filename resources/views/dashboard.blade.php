@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Beranda - Absensi GenBI Tegal')
+@section('title', 'Beranda - GENDIS')
 @section('page_heading', 'Beranda')
 
 @section('content')
@@ -15,11 +15,10 @@
                         <p class="text-xs text-sky-100 mt-0.5 truncate">
                             {{ $user->komisariat->name ?? 'Cakupan Korwil Tegal' }}
                             {{ $user->division ? '• Divisi ' . $user->division->label() : '' }}
+                            {{ $user->ministry ? '• ' . $user->ministry->label() : '' }}
                         </p>
                     </div>
-                    <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs text-white flex items-center justify-center font-bold text-xs">
-                        {{ strtoupper(substr($user->name, 0, 2)) }}
-                    </div>
+                    <x-user-avatar :user="$user" size="lg" shape="rounded" class="ring-2 ring-white/30 shadow-md" />
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/15">
@@ -81,19 +80,12 @@
                     <div class="app-card p-4 space-y-3 flex flex-col justify-between">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md
-                                    {{ $adminEvent->level === \App\Enums\EventLevel::Korwil ? 'bg-slate-900 text-white' : ($adminEvent->level === \App\Enums\EventLevel::Divisi ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}">
-                                    @if ($adminEvent->level === \App\Enums\EventLevel::Korwil)
-                                        Korwil Tegal
-                                    @elseif ($adminEvent->level === \App\Enums\EventLevel::Divisi)
-                                        {{ $adminEvent->komisariat->code ?? 'Komsat' }} • Divisi {{ $adminEvent->division?->label() }}
-                                    @else
-                                        {{ $adminEvent->komisariat->code ?? 'Komisariat' }}
-                                    @endif
+                                <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md {{ $adminEvent->scopeBadgeClass() }}">
+                                    {{ $adminEvent->scopeBadgeLabel() }}
                                 </span>
-                                @if ($adminEvent->level === \App\Enums\EventLevel::Divisi)
+                                @if ($restriction = $adminEvent->scopeRestrictionLabel())
                                     <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">
-                                        {{ $adminEvent->is_division_only ? 'Khusus Divisi' : 'Satu Komsat' }}
+                                        {{ $restriction }}
                                     </span>
                                 @endif
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold {{ $adminEvent->isOnline() ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-slate-100 text-slate-600' }}">
@@ -428,12 +420,11 @@
                     <p class="text-xs text-sky-100 mt-0.5 truncate">
                         {{ $user->member_code ? $user->member_code . ' • ' : '' }}{{ $user->komisariat->name ?? 'GenBI Tegal' }}
                         {{ $user->division ? '• Divisi ' . $user->division->label() : '' }}
+                        {{ $user->ministry ? '• ' . $user->ministry->label() : '' }}
                     </p>
                 </div>
-                <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs text-white flex items-center justify-center font-bold text-xs">
-                    {{ strtoupper(substr($user->name, 0, 2)) }}
+                    <x-user-avatar :user="$user" size="lg" shape="rounded" class="ring-2 ring-white/30 shadow-md" />
                 </div>
-            </div>
 
             <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-white/15">
                 <div class="bg-emerald-400/20 backdrop-blur-xs rounded-2xl py-2.5 px-3 border border-emerald-300/30"
@@ -472,19 +463,12 @@
                         <article class="app-card p-4 space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide
-                                        {{ $event->level === \App\Enums\EventLevel::Korwil ? 'bg-slate-900 text-white' : ($event->level === \App\Enums\EventLevel::Divisi ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}">
-                                        @if ($event->level === \App\Enums\EventLevel::Korwil)
-                                            Korwil Tegal
-                                        @elseif ($event->level === \App\Enums\EventLevel::Divisi)
-                                            {{ $event->komisariat->code ?? 'Komsat' }} • Divisi {{ $event->division?->label() }}
-                                        @else
-                                            {{ $event->komisariat->code ?? 'Komisariat' }}
-                                        @endif
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide {{ $event->scopeBadgeClass() }}">
+                                        {{ $event->scopeBadgeLabel() }}
                                     </span>
-                                    @if ($event->level === \App\Enums\EventLevel::Divisi)
+                                    @if ($restriction = $event->scopeRestrictionLabel())
                                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
-                                            {{ $event->is_division_only ? 'Khusus Divisi' : 'Satu Komsat' }}
+                                            {{ $restriction }}
                                         </span>
                                     @endif
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $event->isOnline() ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-slate-100 text-slate-600' }}">
@@ -590,6 +574,246 @@
                 </div>
             </section>
         </div>
+
+        {{-- Berita & Artikel Terbaru dari genbitegal.com (Slide Horizontal) --}}
+        <section x-data="{}" class="motion-enter space-y-3" style="--motion-delay: 110ms">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-xl bg-[#004B87]/10 text-[#004B87] inline-flex items-center justify-center shrink-0">
+                        <x-lucide-newspaper class="w-3.5 h-3.5" />
+                    </span>
+                    <div class="flex items-baseline gap-2 min-w-0">
+                        <h3 class="text-sm md:text-base font-bold text-[#002B5B] truncate">Berita &amp; Artikel Terbaru</h3>
+                        <span class="hidden sm:inline text-[11px] font-medium text-slate-400 shrink-0">genbitegal.com</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="{{ route('dashboard', ['refresh_news' => 1]) }}"
+                       class="w-7 h-7 rounded-full bg-white/90 text-[#004B87] border border-[#004B87]/15 hover:bg-[#004B87] hover:text-white inline-flex items-center justify-center shadow-2xs transition"
+                       title="Sinkronkan berita &amp; agenda terbaru">
+                        <x-lucide-refresh-cw class="w-3.5 h-3.5" />
+                    </a>
+                    @if ($latestArticles->isNotEmpty())
+                        <button type="button"
+                                @click="$refs.articlesTrack.scrollBy({ left: -300, behavior: 'smooth' })"
+                                aria-label="Geser artikel ke kiri"
+                                class="hidden sm:inline-flex w-7 h-7 rounded-full bg-white/90 text-[#003B73] border border-[#004B87]/15 hover:bg-[#004B87] hover:text-white items-center justify-center shadow-2xs transition">
+                            <x-lucide-chevron-left class="w-3.5 h-3.5" />
+                        </button>
+                        <button type="button"
+                                @click="$refs.articlesTrack.scrollBy({ left: 300, behavior: 'smooth' })"
+                                aria-label="Geser artikel ke kanan"
+                                class="hidden sm:inline-flex w-7 h-7 rounded-full bg-white/90 text-[#003B73] border border-[#004B87]/15 hover:bg-[#004B87] hover:text-white items-center justify-center shadow-2xs transition">
+                            <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                        </button>
+                    @endif
+                    <a href="{{ $portalArticlesUrl }}" target="_blank" rel="noopener noreferrer"
+                       class="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-[#004B87] hover:text-[#0066B2] whitespace-nowrap transition">
+                        <span>Semua</span>
+                        <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                    </a>
+                </div>
+            </div>
+
+            @if ($latestArticles->isNotEmpty())
+                <div x-ref="articlesTrack"
+                     class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 -mx-1 px-1">
+                    @foreach ($latestArticles as $article)
+                        <a href="{{ $article['url'] }}" target="_blank" rel="noopener noreferrer"
+                           style="--motion-delay: {{ $loop->index * 55 + 110 }}ms"
+                           class="motion-enter w-[78%] sm:w-[272px] md:w-[288px] shrink-0 snap-start group rounded-2xl bg-white/95 border border-[#004B87]/12 shadow-[0_6px_20px_-8px_rgba(0,43,91,0.12)] hover:shadow-[0_14px_28px_-10px_rgba(0,75,135,0.22)] hover:-translate-y-0.5 hover:border-[#0066B2]/35 transition-all duration-200 overflow-hidden flex flex-col">
+                            {{-- Thumbnail Artikel --}}
+                            <div class="relative aspect-[16/10] bg-gradient-to-br from-[#00234A] via-[#004B87] to-[#0072CE] overflow-hidden">
+                                @if ($article['image_url'] !== '')
+                                    <img src="{{ $article['image_url'] }}"
+                                         alt="{{ $article['title'] }}"
+                                         loading="lazy"
+                                         onerror="this.style.display='none'"
+                                         class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                                @endif
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#001B3B]/45 via-transparent to-transparent pointer-events-none"></div>
+                                <span class="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-[#002B5B] shadow-xs">
+                                    {{ $article['category'] }}
+                                </span>
+                            </div>
+
+                            {{-- Konten Artikel --}}
+                            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                                <div class="space-y-1.5">
+                                    @if ($article['published_label'] !== '')
+                                        <p class="inline-flex items-center gap-1 text-[10.5px] text-slate-400 font-medium">
+                                            <x-lucide-calendar class="w-3 h-3 text-[#0066B2]/75" />
+                                            <span>{{ $article['published_label'] }}</span>
+                                        </p>
+                                    @endif
+
+                                    <h4 class="text-[13px] font-bold text-[#002B5B] leading-snug line-clamp-2 group-hover:text-[#0066B2] transition-colors">
+                                        {{ $article['title'] }}
+                                    </h4>
+
+                                    @if ($article['excerpt'] !== '')
+                                        <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                                            {{ $article['excerpt'] }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-[#004B87] group-hover:text-[#0066B2]">
+                                    <span>Baca artikel</span>
+                                    <x-lucide-arrow-up-right class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <div class="app-card p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-[#004B87]/10 text-[#004B87] flex items-center justify-center shrink-0">
+                            <x-lucide-newspaper class="w-4 h-4" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">Berita dari genbitegal.com belum tersedia</p>
+                            <p class="text-[11px] text-slate-500 truncate">Artikel terbaru otomatis muncul di sini.</p>
+                        </div>
+                    </div>
+                    <x-button :href="$portalArticlesUrl" target="_blank" rel="noopener noreferrer" variant="outline" size="xs" class="shrink-0">
+                        Buka genbitegal.com
+                    </x-button>
+                </div>
+            @endif
+        </section>
+
+        {{-- Agenda Mendatang dari Web Utama genbitegal.com (Slide Horizontal) --}}
+        <section x-data="{}" class="motion-enter space-y-3" style="--motion-delay: 160ms">
+            <div class="flex items-center justify-between gap-2 px-0.5">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-700 inline-flex items-center justify-center shrink-0">
+                        <x-lucide-calendar-days class="w-3.5 h-3.5" />
+                    </span>
+                    <div class="flex items-baseline gap-2 min-w-0">
+                        <h3 class="text-sm md:text-base font-bold text-[#002B5B] truncate">Agenda Mendatang</h3>
+                        <span class="hidden sm:inline text-[11px] font-medium text-slate-400 shrink-0">genbitegal.com</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    @if ($upcomingAgendas->isNotEmpty())
+                        <button type="button"
+                                @click="$refs.agendasTrack.scrollBy({ left: -320, behavior: 'smooth' })"
+                                aria-label="Geser agenda ke kiri"
+                                class="hidden sm:inline-flex w-7 h-7 rounded-full bg-white/90 text-[#003B73] border border-[#004B87]/15 hover:bg-[#004B87] hover:text-white items-center justify-center shadow-2xs transition">
+                            <x-lucide-chevron-left class="w-3.5 h-3.5" />
+                        </button>
+                        <button type="button"
+                                @click="$refs.agendasTrack.scrollBy({ left: 320, behavior: 'smooth' })"
+                                aria-label="Geser agenda ke kanan"
+                                class="hidden sm:inline-flex w-7 h-7 rounded-full bg-white/90 text-[#003B73] border border-[#004B87]/15 hover:bg-[#004B87] hover:text-white items-center justify-center shadow-2xs transition">
+                            <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                        </button>
+                    @endif
+                    <a href="{{ $portalAgendaUrl }}" target="_blank" rel="noopener noreferrer"
+                       class="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-[#004B87] hover:text-[#0066B2] whitespace-nowrap transition">
+                        <span>Semua</span>
+                        <x-lucide-chevron-right class="w-3.5 h-3.5" />
+                    </a>
+                </div>
+            </div>
+
+            @if ($upcomingAgendas->isNotEmpty())
+                <div x-ref="agendasTrack"
+                     class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2 -mx-1 px-1">
+                    @foreach ($upcomingAgendas as $agenda)
+                        <article x-data="{ expanded: false }"
+                                 style="--motion-delay: {{ $loop->index * 55 + 160 }}ms"
+                                 class="motion-enter w-[82%] sm:w-[310px] md:w-[335px] shrink-0 snap-start group rounded-2xl bg-white/95 border border-[#004B87]/12 shadow-[0_6px_20px_-8px_rgba(0,43,91,0.12)] hover:shadow-[0_14px_28px_-10px_rgba(0,75,135,0.22)] hover:-translate-y-0.5 hover:border-[#0066B2]/35 transition-all duration-200 overflow-hidden flex flex-col justify-between">
+                            <div class="h-1 bg-gradient-to-r from-[#002B5B] via-[#0072CE] to-[#F2C94C]"></div>
+
+                            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                                <div class="space-y-2.5">
+                                    {{-- Baris Tanggal & Status --}}
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-baseline gap-1.5 px-2.5 py-1 rounded-xl bg-gradient-to-r from-[#00234A] to-[#004B87] text-white shadow-2xs">
+                                            <span class="font-display text-sm font-extrabold text-[#F2C94C] leading-none tabular-nums">
+                                                {{ $agenda['day'] !== '' ? $agenda['day'] : '--' }}
+                                            </span>
+                                            <span class="text-[10.5px] font-semibold uppercase tracking-wide text-sky-100">
+                                                {{ $agenda['month'] }} {{ $agenda['year'] }}
+                                            </span>
+                                        </span>
+
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            {{ $agenda['status_label'] }}
+                                        </span>
+                                    </div>
+
+                                    {{-- Judul & Deskripsi --}}
+                                    <div>
+                                        <h4 class="text-sm font-bold text-[#002B5B] leading-snug group-hover:text-[#0066B2] transition-colors">
+                                            {{ $agenda['title'] }}
+                                        </h4>
+
+                                        @if ($agenda['description'] !== '')
+                                            <p class="mt-1 text-[11px] text-slate-500 leading-relaxed"
+                                               :class="expanded ? '' : 'line-clamp-2'">
+                                                {{ $agenda['description'] }}
+                                            </p>
+                                            @if (mb_strlen($agenda['description']) > 95)
+                                                <button type="button" @click="expanded = !expanded"
+                                                        class="mt-0.5 text-[10.5px] font-semibold text-[#0066B2] hover:underline">
+                                                    <span x-text="expanded ? 'Ringkas' : 'Selengkapnya'">Selengkapnya</span>
+                                                </button>
+                                            @endif
+                                        @endif
+                                    </div>
+                                </div>
+
+                                {{-- Lokasi & Jam --}}
+                                <div class="pt-2.5 border-t border-slate-100 flex items-end justify-between gap-2 text-[11px] text-slate-500">
+                                    <div class="min-w-0 space-y-0.5">
+                                        @if ($agenda['location'] !== '')
+                                            <p class="flex items-center gap-1.5">
+                                                <x-lucide-map-pin class="w-3.5 h-3.5 text-[#0066B2] shrink-0" />
+                                                <span class="truncate">{{ $agenda['location'] }}</span>
+                                            </p>
+                                        @endif
+                                        @if ($agenda['time'] !== '')
+                                            <p class="flex items-center gap-1.5 tabular-nums">
+                                                <x-lucide-clock class="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                <span>{{ $agenda['time'] }}</span>
+                                            </p>
+                                        @endif
+                                    </div>
+
+                                    <a href="{{ $agenda['url'] }}" target="_blank" rel="noopener noreferrer"
+                                       aria-label="Lihat detail agenda {{ $agenda['title'] }}"
+                                       class="w-7 h-7 rounded-full bg-[#004B87]/8 text-[#004B87] group-hover:bg-[#004B87] group-hover:text-white inline-flex items-center justify-center shrink-0 transition-colors">
+                                        <x-lucide-arrow-up-right class="w-3.5 h-3.5" />
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="app-card p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-[#004B87]/10 text-[#004B87] flex items-center justify-center shrink-0">
+                            <x-lucide-calendar-days class="w-4 h-4" />
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">Agenda mendatang dari genbitegal.com belum tersedia</p>
+                            <p class="text-[11px] text-slate-500 truncate">Jadwal kegiatan terbaru otomatis muncul di sini.</p>
+                        </div>
+                    </div>
+                    <x-button :href="$portalAgendaUrl" target="_blank" rel="noopener noreferrer" variant="outline" size="xs" class="shrink-0">
+                        Lihat Agenda
+                    </x-button>
+                </div>
+            @endif
+        </section>
     @endif
 @endsection
 

@@ -5,6 +5,7 @@ namespace App\Enums;
 enum EventLevel: string
 {
     case Korwil = 'korwil';
+    case Kementerian = 'kementerian';
     case Komisariat = 'komisariat';
     case Divisi = 'divisi';
 
@@ -12,6 +13,7 @@ enum EventLevel: string
     {
         return match ($this) {
             self::Korwil => 'Korwil Tegal',
+            self::Kementerian => 'Kementerian Korwil',
             self::Komisariat => 'Komisariat',
             self::Divisi => 'Divisi',
         };

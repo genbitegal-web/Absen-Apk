@@ -35,12 +35,9 @@
     <div class="app-card p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <div class="space-y-1">
             <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-[#0B3964]">
-                @if ($event->level === \App\Enums\EventLevel::Korwil)
-                    Korwil Tegal
-                @elseif ($event->level === \App\Enums\EventLevel::Divisi)
-                    {{ $event->komisariat->name ?? 'Komisariat' }} • Divisi {{ $event->division?->label() }} ({{ $event->is_division_only ? 'Khusus Divisi' : 'Satu Komsat' }})
-                @else
-                    {{ $event->komisariat->name ?? 'Komisariat' }}
+                {{ $event->scopeBadgeLabel(true) }}
+                @if ($restriction = $event->scopeRestrictionLabel())
+                    ({{ $restriction }})
                 @endif
             </span>
             <h2 class="text-sm md:text-base font-bold text-slate-900">{{ $event->title }}</h2>

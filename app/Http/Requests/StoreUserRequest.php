@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Division;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,6 +28,11 @@ class StoreUserRequest extends FormRequest
             $this->merge([
                 'komisariat_id' => $actor->komisariat_id,
             ]);
+        } elseif ($actor->isAdminKementerian()) {
+            $this->merge([
+                'role' => UserRole::Member->value,
+                'ministry' => $actor->ministry?->value,
+            ]);
         } elseif ($actor->isAdminDivisi()) {
             $this->merge([
                 'role' => UserRole::Member->value,
@@ -45,6 +51,7 @@ class StoreUserRequest extends FormRequest
                 UserRole::Member->value,
                 UserRole::AdminDivisi->value,
                 UserRole::AdminKomisariat->value,
+                UserRole::AdminKementerian->value,
                 UserRole::AdminKorwil->value,
             ];
         } elseif ($actor && $actor->isAdminKomisariat()) {
@@ -58,15 +65,16 @@ class StoreUserRequest extends FormRequest
         }
 
         $role = $this->input('role');
-        $isKorwilRole = $role === UserRole::AdminKorwil->value;
+        $isKorwilWideRole = in_array($role, [UserRole::AdminKorwil->value, UserRole::AdminKementerian->value], true);
         $isDivisionRequired = $role === UserRole::AdminDivisi->value;
+        $isMinistryRequired = $role === UserRole::AdminKementerian->value;
 
         return [
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'role' => ['required', Rule::in($allowedRoles)],
             'komisariat_id' => [
-                Rule::requiredIf(! $isKorwilRole),
+                Rule::requiredIf(! $isKorwilWideRole),
                 'nullable',
                 'exists:komisariats,id',
             ],
@@ -74,6 +82,11 @@ class StoreUserRequest extends FormRequest
                 Rule::requiredIf($isDivisionRequired),
                 'nullable',
                 Rule::enum(Division::class),
+            ],
+            'ministry' => [
+                Rule::requiredIf($isMinistryRequired),
+                'nullable',
+                Rule::enum(KorwilMinistry::class),
             ],
             'member_code' => ['nullable', 'string', 'max:30', 'unique:users,member_code'],
             'phone' => ['nullable', 'string', 'max:20'],

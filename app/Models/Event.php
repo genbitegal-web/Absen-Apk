@@ -6,6 +6,7 @@ use App\Enums\Division;
 use App\Enums\EventLevel;
 use App\Enums\EventMode;
 use App\Enums\EventStatus;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Policies\EventPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -29,8 +30,10 @@ class Event extends Model
         'mode',
         'komisariat_id',
         'division',
+        'ministry',
         'is_all_komisariats',
         'is_division_only',
+        'is_ministry_only',
         'require_proof',
         'created_by',
         'location',
@@ -47,9 +50,11 @@ class Event extends Model
             'level' => EventLevel::class,
             'mode' => EventMode::class,
             'division' => Division::class,
+            'ministry' => KorwilMinistry::class,
             'status' => EventStatus::class,
             'is_all_komisariats' => 'boolean',
             'is_division_only' => 'boolean',
+            'is_ministry_only' => 'boolean',
             'require_proof' => 'boolean',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
@@ -107,6 +112,10 @@ class Event extends Model
                 fn (Builder $q) => $q->where('division', $this->division?->value ?? $this->division)
             )
             ->when(
+                $this->level === EventLevel::Kementerian && $this->is_ministry_only,
+                fn (Builder $q) => $q->where('ministry', $this->ministry?->value ?? $this->ministry)
+            )
+            ->when(
                 $this->level === EventLevel::Korwil && ! $this->is_all_komisariats,
                 function (Builder $q) {
                     $targetIds = $this->targetKomisariats()->pluck('komisariats.id');
@@ -158,7 +167,7 @@ class Event extends Model
     }
 
     /**
-     * Filter kegiatan yang relevan untuk user (Korwil + Komisariat + Divisi).
+     * Filter kegiatan yang relevan untuk user (Korwil + Kementerian + Komisariat + Divisi).
      */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
@@ -178,6 +187,27 @@ class Event extends Model
                             );
                         }
                     });
+            });
+
+            $q->orWhere(function (Builder $minQ) use ($user) {
+                $minQ->where('level', EventLevel::Kementerian);
+
+                if ($user->isAdminKementerian()) {
+                    if ($user->ministry) {
+                        $minQ->where('ministry', $user->ministry->value);
+                    } else {
+                        $minQ->whereRaw('1 = 0');
+                    }
+
+                    return;
+                }
+
+                $minQ->where(function (Builder $scopeQ) use ($user) {
+                    $scopeQ->where('is_ministry_only', false);
+                    if ($user->ministry) {
+                        $scopeQ->orWhere('ministry', $user->ministry->value);
+                    }
+                });
             });
 
             if ($user->komisariat_id) {
@@ -212,6 +242,11 @@ class Event extends Model
             return $query;
         }
 
+        if ($user->isAdminKementerian() && $user->ministry) {
+            return $query->where('level', EventLevel::Kementerian)
+                ->where('ministry', $user->ministry->value);
+        }
+
         if ($user->isAdminKomisariat() && $user->komisariat_id) {
             return $query->whereIn('level', [EventLevel::Komisariat, EventLevel::Divisi])
                 ->where('komisariat_id', $user->komisariat_id);
@@ -230,6 +265,14 @@ class Event extends Model
     {
         if ($user->isAdmin() || $this->status !== EventStatus::Open) {
             return false;
+        }
+
+        if ($this->level === EventLevel::Kementerian) {
+            if ($this->is_ministry_only) {
+                return $user->ministry !== null && $this->ministry === $user->ministry;
+            }
+
+            return true;
         }
 
         if ($this->level === EventLevel::Komisariat) {
@@ -255,5 +298,39 @@ class Event extends Model
 
         return $user->komisariat_id !== null
             && $this->targetKomisariats()->where('komisariats.id', $user->komisariat_id)->exists();
+    }
+
+    public function scopeBadgeLabel(bool $fullKomisariatName = false): string
+    {
+        return match ($this->level) {
+            EventLevel::Korwil => 'Korwil Tegal',
+            EventLevel::Kementerian => $this->ministry?->label() ?? 'Kementerian Korwil',
+            EventLevel::Divisi => ($fullKomisariatName ? ($this->komisariat->name ?? 'Komisariat') : ($this->komisariat->code ?? 'Komsat'))
+                . ' • Divisi ' . ($this->division?->label() ?? '-'),
+            default => $fullKomisariatName ? ($this->komisariat->name ?? 'Komisariat') : ($this->komisariat->code ?? 'Komisariat'),
+        };
+    }
+
+    public function scopeBadgeClass(): string
+    {
+        return match ($this->level) {
+            EventLevel::Korwil => 'bg-slate-900 text-white',
+            EventLevel::Kementerian => 'bg-[#004B87]/12 text-[#003B73] border border-[#004B87]/25',
+            EventLevel::Divisi => 'bg-indigo-50 text-indigo-700 border border-indigo-200',
+            default => 'bg-amber-50 text-amber-800 border border-amber-200',
+        };
+    }
+
+    public function scopeRestrictionLabel(): ?string
+    {
+        if ($this->level === EventLevel::Divisi) {
+            return $this->is_division_only ? 'Khusus Divisi' : 'Satu Komsat';
+        }
+
+        if ($this->level === EventLevel::Kementerian) {
+            return $this->is_ministry_only ? 'Khusus Kementerian' : 'Seluruh Korwil';
+        }
+
+        return null;
     }
 }

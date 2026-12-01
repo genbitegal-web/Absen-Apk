@@ -1,6 +1,6 @@
 {
-  "name": "Absensi GenBI Tegal",
-  "short_name": "GenBI Absen",
+  "name": "GENDIS - Presensi GenBI Tegal",
+  "short_name": "GENDIS",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#EDF3FA",

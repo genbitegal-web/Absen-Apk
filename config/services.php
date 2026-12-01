@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'genbi_portal' => [
+        'enabled' => env('GENBI_PORTAL_ENABLED', true),
+        'base_url' => env('GENBI_PORTAL_URL', 'https://genbitegal.com'),
+        'articles_url' => env('GENBI_PORTAL_ARTIKEL_URL', 'https://genbitegal.com/artikel'),
+        'agenda_url' => env('GENBI_PORTAL_AGENDA_URL', 'https://genbitegal.com/agenda'),
+        'cache_ttl_seconds' => (int) env('GENBI_PORTAL_CACHE_TTL', 300),
+    ],
+
 ];

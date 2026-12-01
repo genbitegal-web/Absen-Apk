@@ -1,6 +1,6 @@
 {
   "appId": "org.genbitegal.absensi",
-  "appName": "GenBI Absen",
+  "appName": "GENDIS",
   "webDir": "www",
   "server": {
     "url": "https://absen.genbitegal.org",

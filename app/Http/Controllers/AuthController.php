@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Division;
 use App\Enums\EventStatus;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Models\Event;
 use App\Models\Komisariat;
@@ -54,6 +55,7 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'komisariat_id' => ['required', 'exists:komisariats,id'],
             'division' => ['nullable', Rule::enum(Division::class)],
+            'ministry' => ['nullable', Rule::enum(KorwilMinistry::class)],
             'member_code' => ['nullable', 'string', 'max:30', 'unique:users,member_code'],
             'phone' => ['nullable', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -64,6 +66,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'komisariat_id' => $validated['komisariat_id'],
             'division' => $validated['division'] ?? null,
+            'ministry' => $validated['ministry'] ?? null,
             'member_code' => $validated['member_code'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'role' => UserRole::Member,
@@ -79,7 +82,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Selamat datang di GenBI Korwil Tegal!');
+        return redirect()->route('dashboard')->with('success', 'Selamat datang di GENDIS — GenBI Korwil Tegal!');
     }
 
     public function logout(Request $request): RedirectResponse

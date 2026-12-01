@@ -10,6 +10,7 @@ use App\Models\Attendance;
 use App\Models\Event;
 use App\Models\Komisariat;
 use App\Models\User;
+use App\Services\GenbiNewsService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -17,6 +18,11 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly GenbiNewsService $newsService
+    ) {
+    }
+
     public function index(Request $request): View
     {
         $user = $request->user()->load('komisariat');
@@ -25,7 +31,7 @@ class DashboardController extends Controller
             return $this->adminDashboard($request, $user);
         }
 
-        return $this->memberDashboard($user);
+        return $this->memberDashboard($request, $user);
     }
 
     private function adminDashboard(Request $request, User $user): View
@@ -50,7 +56,7 @@ class DashboardController extends Controller
         $publishedEvents = Event::query()
             ->with('targetKomisariats:id')
             ->where('status', '!=', EventStatus::Draft)
-            ->get(['id', 'level', 'komisariat_id', 'division', 'is_all_komisariats', 'is_division_only']);
+            ->get(['id', 'level', 'komisariat_id', 'division', 'ministry', 'is_all_komisariats', 'is_division_only', 'is_ministry_only']);
 
         $allScopedMembers = User::query()
             ->with('komisariat:id,code,name')
@@ -60,6 +66,7 @@ class DashboardController extends Controller
                 $q->where('komisariat_id', $user->komisariat_id)
                     ->where('division', $user->division?->value);
             })
+            ->when($user->isAdminKementerian(), fn ($q) => $q->where('ministry', $user->ministry?->value))
             ->withCount([
                 'attendances as hadir_count' => fn ($q) => $q->where('status', AttendanceStatus::Hadir),
                 'attendances as izin_count' => fn ($q) => $q->whereIn('status', [AttendanceStatus::Izin, AttendanceStatus::Sakit]),
@@ -139,7 +146,7 @@ class DashboardController extends Controller
         ));
     }
 
-    private function memberDashboard(User $user): View
+    private function memberDashboard(Request $request, User $user): View
     {
         $visibleEventsCount = Event::visibleTo($user)
             ->where('status', '!=', EventStatus::Draft)
@@ -174,6 +181,12 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
+        $forceRefresh = $request->boolean('refresh_news');
+        $latestArticles = $this->newsService->latestArticles(8, $forceRefresh);
+        $upcomingAgendas = $this->newsService->upcomingAgendas(8, $forceRefresh);
+        $portalArticlesUrl = (string) config('services.genbi_portal.articles_url', 'https://genbitegal.com/artikel');
+        $portalAgendaUrl = (string) config('services.genbi_portal.agenda_url', 'https://genbitegal.com/agenda');
+
         return view('dashboard', compact(
             'user',
             'visibleEventsCount',
@@ -181,7 +194,11 @@ class DashboardController extends Controller
             'izinCount',
             'attendanceRate',
             'activeEvents',
-            'recentAttendances'
+            'recentAttendances',
+            'latestArticles',
+            'upcomingAgendas',
+            'portalArticlesUrl',
+            'portalAgendaUrl'
         ));
     }
 
@@ -192,6 +209,11 @@ class DashboardController extends Controller
                 return $event->is_all_komisariats
                     || ($member->komisariat_id !== null
                         && $event->targetKomisariats->contains('id', $member->komisariat_id));
+            }
+
+            if ($event->level === EventLevel::Kementerian) {
+                return ! $event->is_ministry_only
+                    || ($member->ministry !== null && $event->ministry === $member->ministry);
             }
 
             if ($member->komisariat_id === null || $event->komisariat_id !== $member->komisariat_id) {

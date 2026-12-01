@@ -13,6 +13,10 @@ class UserPolicy
             return true;
         }
 
+        if ($actor->isAdminKementerian()) {
+            return $actor->ministry !== null;
+        }
+
         if ($actor->isAdminKomisariat()) {
             return $actor->komisariat_id !== null;
         }
@@ -40,6 +44,6 @@ class UserPolicy
         return $actor->isAdminKomisariat()
             && $actor->komisariat_id !== null
             && $target->komisariat_id === $actor->komisariat_id
-            && $target->role !== UserRole::AdminKorwil;
+            && ! in_array($target->role, [UserRole::AdminKorwil, UserRole::AdminKementerian], true);
     }
 }

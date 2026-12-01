@@ -67,13 +67,7 @@
             <div class="app-card p-4 md:p-5 space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-[#0B3964]">
-                        @if ($event->level === \App\Enums\EventLevel::Korwil)
-                            Korwil Tegal
-                        @elseif ($event->level === \App\Enums\EventLevel::Divisi)
-                            {{ $event->komisariat->name ?? 'Komisariat' }} • Divisi {{ $event->division?->label() }}
-                        @else
-                            {{ $event->komisariat->name ?? 'Komisariat' }}
-                        @endif
+                        {{ $event->scopeBadgeLabel(true) }}
                     </span>
                     <span class="text-[11px] font-semibold {{ $event->status === \App\Enums\EventStatus::Open ? 'text-emerald-700' : 'text-rose-600' }}">
                         Status: {{ $event->status->label() }}

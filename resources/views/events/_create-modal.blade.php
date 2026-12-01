@@ -3,7 +3,9 @@
         $creator = auth()->user();
         $defaultLevel = $creator->isAdminKorwil()
             ? 'korwil'
-            : ($creator->isAdminDivisi() ? 'divisi' : 'komisariat');
+            : ($creator->isAdminKementerian()
+                ? 'kementerian'
+                : ($creator->isAdminDivisi() ? 'divisi' : 'komisariat'));
     @endphp
     <div x-show="openCreateModal" x-cloak
          class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-900/50 backdrop-blur-[1px] md:p-4">
@@ -62,6 +64,7 @@
                         <label class="block font-semibold text-slate-700 mb-1">Tingkat Kegiatan</label>
                         <select name="level" x-model="level" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
                             <option value="korwil">Korwil Tegal (Lintas Komisariat)</option>
+                            <option value="kementerian">Kementerian Korwil (Komunikasi / SDM / Keuangan)</option>
                             <option value="komisariat">Komisariat Tertentu</option>
                             <option value="divisi">Divisi Komisariat Tertentu</option>
                         </select>
@@ -84,9 +87,33 @@
                         </div>
                     </div>
 
-                    <div x-show="level !== 'korwil'">
+                    <div x-show="level === 'kementerian'" class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Kementerian Korwil Penyelenggara</label>
+                            <select name="ministry" :required="level === 'kementerian'" :disabled="level !== 'kementerian'"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                                @foreach (\App\Enums\KorwilMinistry::cases() as $min)
+                                    <option value="{{ $min->value }}">{{ $min->label() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="font-semibold text-slate-700">Cakupan Peserta</p>
+                            <label class="flex items-center gap-2 text-slate-700">
+                                <input type="radio" name="is_ministry_only" value="1" checked :disabled="level !== 'kementerian'" class="text-[#0B3964]">
+                                <span>Khusus anggota kementerian tersebut</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-slate-700">
+                                <input type="radio" name="is_ministry_only" value="0" :disabled="level !== 'kementerian'" class="text-[#0B3964]">
+                                <span>Terbuka untuk seluruh anggota Korwil</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div x-show="level === 'komisariat' || level === 'divisi'">
                         <label class="block font-semibold text-slate-700 mb-1">Pilih Komisariat</label>
-                        <select name="komisariat_id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                        <select name="komisariat_id" :disabled="level === 'korwil' || level === 'kementerian'"
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
                             @foreach ($komisariats as $kom)
                                 <option value="{{ $kom->id }}">{{ $kom->code }} — {{ $kom->university }}</option>
                             @endforeach
@@ -96,7 +123,8 @@
                     <div x-show="level === 'divisi'" class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <div>
                             <label class="block font-semibold text-slate-700 mb-1">Divisi Penyelenggara</label>
-                            <select name="division" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                            <select name="division" :disabled="level !== 'divisi'"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
                                 @foreach (\App\Enums\Division::cases() as $div)
                                     <option value="{{ $div->value }}">{{ $div->label() }}</option>
                                 @endforeach
@@ -105,12 +133,29 @@
                         <div class="space-y-1">
                             <p class="font-semibold text-slate-700">Cakupan Peserta</p>
                             <label class="flex items-center gap-2 text-slate-700">
-                                <input type="radio" name="is_division_only" value="1" checked class="text-[#0B3964]">
+                                <input type="radio" name="is_division_only" value="1" checked :disabled="level !== 'divisi'" class="text-[#0B3964]">
                                 <span>Khusus anggota divisi tersebut</span>
                             </label>
                             <label class="flex items-center gap-2 text-slate-700">
-                                <input type="radio" name="is_division_only" value="0" class="text-[#0B3964]">
+                                <input type="radio" name="is_division_only" value="0" :disabled="level !== 'divisi'" class="text-[#0B3964]">
                                 <span>Seluruh anggota satu komisariat</span>
+                            </label>
+                        </div>
+                    </div>
+                @elseif ($creator->isAdminKementerian())
+                    <div class="bg-[#EDF4FB] border border-[#004B87]/20 text-[#002B5B] px-3 py-2.5 rounded-xl space-y-2">
+                        <p class="font-medium">
+                            Penyelenggara: <strong>{{ $creator->ministry?->label() }} (Korwil Tegal)</strong>
+                        </p>
+                        <div class="space-y-1.5 pt-2 border-t border-[#004B87]/15">
+                            <p class="font-semibold text-slate-700">Siapa yang dapat mengikuti kegiatan ini?</p>
+                            <label class="flex items-center gap-2 text-slate-700">
+                                <input type="radio" name="is_ministry_only" value="1" checked class="text-[#0B3964]">
+                                <span>Hanya anggota {{ $creator->ministry?->label() }}</span>
+                            </label>
+                            <label class="flex items-center gap-2 text-slate-700">
+                                <input type="radio" name="is_ministry_only" value="0" class="text-[#0B3964]">
+                                <span>Seluruh anggota GenBI Korwil Tegal</span>
                             </label>
                         </div>
                     </div>

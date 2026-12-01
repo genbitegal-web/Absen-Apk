@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Masuk - Absensi GenBI Tegal')
+@section('title', 'Masuk - GENDIS')
 
 @section('content')
     <div class="space-y-5" x-data="{ showPassword: false }">

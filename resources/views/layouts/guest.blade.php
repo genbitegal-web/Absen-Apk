@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#002B5B">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="GenBI Absen">
+    <meta name="apple-mobile-web-app-title" content="GENDIS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <title>@yield('title', 'Masuk - Absensi GenBI Tegal')</title>
+    <title>@yield('title', 'Masuk - GENDIS')</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak] { display: none !important; }</style>
@@ -28,12 +28,12 @@
             <div class="hidden md:block h-1 bg-gradient-to-r from-[#D4A634] via-[#F2C94C] to-[#38BDF8]"></div>
             <div class="px-6 pt-8 pb-6 md:p-8 space-y-4 md:space-y-5 relative z-10 text-center md:text-left">
                 <div class="flex flex-col items-center md:flex-row md:items-center gap-3 md:gap-3.5">
-                    <img src="{{ asset('images/genbi-mark.svg') }}" alt="GenBI Korwil Tegal" class="w-14 h-14 rounded-2xl shrink-0 ring-2 ring-[#F2C94C]/45 shadow-[0_10px_24px_-6px_rgba(0,18,45,0.55)]">
+                    <img src="{{ asset('images/genbi-mark.svg') }}" alt="GENDIS - GenBI Korwil Tegal" class="w-14 h-14 rounded-2xl shrink-0 ring-2 ring-[#F2C94C]/45 shadow-[0_10px_24px_-6px_rgba(0,18,45,0.55)]">
                     <x-brand-wordmark variant="hero" />
                 </div>
 
                 <p class="text-xs text-sky-100/90 leading-relaxed max-w-xs mx-auto md:mx-0 md:max-w-none">
-                    Portal presensi kegiatan offline (Tiket QR) &amp; online untuk anggota dan pengurus GenBI Korwil Tegal.
+                    GENDIS — Portal presensi kegiatan offline (Tiket QR) &amp; online untuk anggota dan pengurus GenBI Korwil Tegal.
                 </p>
 
                 <div class="flex flex-wrap justify-center md:grid md:grid-cols-2 gap-1.5 md:gap-2 text-[10px] md:text-[11px]">

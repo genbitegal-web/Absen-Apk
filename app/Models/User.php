@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Division;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Policies\UserPolicy;
 use Database\Factories\UserFactory;
@@ -22,9 +23,11 @@ use Illuminate\Notifications\Notifiable;
     'password',
     'komisariat_id',
     'division',
+    'ministry',
     'role',
     'member_code',
     'phone',
+    'avatar_path',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -39,6 +42,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'division' => Division::class,
+            'ministry' => KorwilMinistry::class,
         ];
     }
 
@@ -77,8 +81,36 @@ class User extends Authenticatable
         return $this->role === UserRole::AdminDivisi;
     }
 
+    public function isAdminKementerian(): bool
+    {
+        return $this->role === UserRole::AdminKementerian;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role?->isAdmin() ?? false;
+    }
+
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY);
+        if (! is_array($words) || $words === []) {
+            return 'GB';
+        }
+
+        if (count($words) === 1) {
+            return mb_strtoupper(mb_substr($words[0], 0, 2));
+        }
+
+        return mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr($words[1], 0, 1));
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return route('users.avatar', $this) . '?v=' . substr(md5($this->avatar_path), 0, 8);
     }
 }

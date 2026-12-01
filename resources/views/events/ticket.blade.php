@@ -11,15 +11,8 @@
                 <x-lucide-arrow-left class="w-3.5 h-3.5" />
                 Kembali
             </a>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase
-                {{ $event->level === \App\Enums\EventLevel::Korwil ? 'bg-slate-900 text-white' : ($event->level === \App\Enums\EventLevel::Divisi ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}">
-                @if ($event->level === \App\Enums\EventLevel::Korwil)
-                    Korwil Tegal
-                @elseif ($event->level === \App\Enums\EventLevel::Divisi)
-                    {{ $event->komisariat->code ?? 'Komsat' }} • Divisi {{ $event->division?->label() }}
-                @else
-                    {{ $event->komisariat->code ?? 'Komisariat' }}
-                @endif
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase {{ $event->scopeBadgeClass() }}">
+                {{ $event->scopeBadgeLabel() }}
             </span>
         </div>
 

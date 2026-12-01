@@ -27,8 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('/users/{user}/avatar', [ProfileController::class, 'showAvatar'])->name('users.avatar');
 
-    Route::middleware('role:admin_korwil,admin_komisariat,admin_divisi')->group(function () {
+    Route::middleware('role:admin_korwil,admin_komisariat,admin_divisi,admin_kementerian')->group(function () {
         Route::post('/events', [EventController::class, 'store'])->name('events.store');
         Route::get('/manage', [EventController::class, 'manage'])->name('events.manage');
         Route::get('/manage/events/{event}/scan', [EventController::class, 'showScanner'])->name('events.scan');

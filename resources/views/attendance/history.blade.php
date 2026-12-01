@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat Absen - Absensi GenBI Tegal')
+@section('title', 'Riwayat Absen - GENDIS')
 @section('page_heading', 'Riwayat Kehadiran')
 
 @section('content')

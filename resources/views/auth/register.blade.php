@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar Anggota - Absensi GenBI Tegal')
+@section('title', 'Daftar Anggota - GENDIS')
 
 @section('content')
     <div class="space-y-4">
@@ -40,7 +40,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Divisi Komisariat</label>
                     <select name="division"
                             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B3964]">
                         <option value="">-- Pilih Divisi --</option>
@@ -51,6 +51,21 @@
                         @endforeach
                     </select>
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                    Kementerian Korwil <span class="text-slate-400 font-normal">(Opsional jika pengurus Korwil)</span>
+                </label>
+                <select name="ministry"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-[#0B3964]">
+                    <option value="">-- Tidak / Bukan Pengurus Kementerian --</option>
+                    @foreach (\App\Enums\KorwilMinistry::cases() as $min)
+                        <option value="{{ $min->value }}" @selected(old('ministry') === $min->value)>
+                            {{ $min->label() }}
+                        </option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">

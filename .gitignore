@@ -27,6 +27,8 @@
 /storage/pail
 /storage/app/private/attendance-proofs/*
 !/storage/app/private/attendance-proofs/.gitignore
+/storage/app/private/avatars/*
+!/storage/app/private/avatars/.gitignore
 /vendor
 _ide_helper.php
 Homestead.json

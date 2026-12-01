@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#004B87">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="GenBI Absen">
+    <meta name="apple-mobile-web-app-title" content="GENDIS">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <title>@yield('title', 'Absensi GenBI Korwil Tegal')</title>
+    <title>@yield('title', 'GENDIS - Presensi GenBI Korwil Tegal')</title>
 
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -81,15 +81,14 @@
             {{-- User Info Footer in Sidebar --}}
             <div class="p-3.5 border-t border-white/10 bg-[#001F42]/60 space-y-2.5">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                    </div>
+                    <x-user-avatar :user="auth()->user()" size="md" shape="rounded" class="ring-1 ring-white/25" />
                     <div class="min-w-0">
                         <p class="text-xs font-bold text-white truncate">{{ auth()->user()->name }}</p>
                         <p class="text-[11px] text-sky-200 truncate">
                             {{ auth()->user()->role->label() }}
                             {{ auth()->user()->komisariat ? '• ' . auth()->user()->komisariat->code : '' }}
                             {{ auth()->user()->division ? '• ' . auth()->user()->division->label() : '' }}
+                            {{ auth()->user()->ministry ? '• ' . auth()->user()->ministry->label() : '' }}
                         </p>
                     </div>
                 </div>
@@ -115,14 +114,19 @@
                         <img src="{{ asset('images/genbi-mark.svg') }}" alt="GenBI Tegal" class="w-9 h-9 rounded-xl shrink-0 ring-2 ring-[#F2C94C]/35">
                         @php
                             $mobileBrandSub = ($userKomisariatName = auth()->user()->komisariat->name ?? 'Komisariat Wilayah Tegal')
-                                . (auth()->user()->division ? ' • Divisi ' . auth()->user()->division->label() : '');
+                                . (auth()->user()->division ? ' • Divisi ' . auth()->user()->division->label() : '')
+                                . (auth()->user()->ministry ? ' • ' . auth()->user()->ministry->label() : '');
                         @endphp
                         <x-brand-wordmark variant="mobile" :subtitle="$mobileBrandSub" />
                     </a>
 
-                    <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-white/15 text-white border border-white/25 backdrop-blur-xs">
-                        {{ auth()->user()->role->label() }}
-                    </span>
+                    <a href="{{ route('profile.edit') }}"
+                       aria-label="Foto profil {{ auth()->user()->name }}"
+                       title="Profil Saya ({{ auth()->user()->role->label() }})"
+                       class="shrink-0 relative inline-flex items-center justify-center rounded-full transition-transform active:scale-95">
+                        <x-user-avatar :user="auth()->user()" size="md" shape="circle" class="ring-2 ring-[#F2C94C]/75 shadow-[0_4px_12px_rgba(0,18,45,0.4)]" />
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#004B87]"></span>
+                    </a>
                 </div>
             </header>
 
@@ -132,9 +136,10 @@
                     <p class="text-[11px] font-medium text-[#004B87]/75">
                         {{ auth()->user()->komisariat->name ?? 'Komisariat Wilayah Tegal' }}
                         {{ auth()->user()->division ? '• Divisi ' . auth()->user()->division->label() : '' }}
+                        {{ auth()->user()->ministry ? '• ' . auth()->user()->ministry->label() : '' }}
                         • {{ now()->translatedFormat('l, d F Y') }}
                     </p>
-                    <h2 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-[#002B5B] via-[#004B87] to-[#0072CE] bg-clip-text text-transparent truncate">@yield('page_heading', 'Presensi GenBI Korwil Tegal')</h2>
+                    <h2 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-[#002B5B] via-[#004B87] to-[#0072CE] bg-clip-text text-transparent truncate">@yield('page_heading', 'GENDIS • Presensi GenBI Tegal')</h2>
                 </div>
 
                 <div class="flex items-center gap-2.5 shrink-0">

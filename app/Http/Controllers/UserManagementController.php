@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Division;
 use App\Enums\EventStatus;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Http\Requests\StoreUserRequest;
 use App\Models\Event;
@@ -26,22 +27,28 @@ class UserManagementController extends Controller
         $search = trim($request->string('q')->toString());
         $filterRole = $request->string('role')->toString();
         $filterDivision = $request->string('division')->toString();
+        $filterMinistry = $request->string('ministry')->toString();
         $filterKomisariat = $request->integer('komisariat_id');
 
         $users = User::query()
             ->with('komisariat:id,code,name')
             ->when($actor->isAdminKomisariat(), function ($q) use ($actor) {
                 $q->where('komisariat_id', $actor->komisariat_id)
-                    ->where('role', '!=', UserRole::AdminKorwil->value);
+                    ->whereNotIn('role', [UserRole::AdminKorwil->value, UserRole::AdminKementerian->value]);
+            })
+            ->when($actor->isAdminKementerian(), function ($q) use ($actor) {
+                $q->where('ministry', $actor->ministry?->value)
+                    ->where('role', UserRole::Member->value);
             })
             ->when($actor->isAdminDivisi(), function ($q) use ($actor) {
                 $q->where('komisariat_id', $actor->komisariat_id)
                     ->where('division', $actor->division?->value)
                     ->where('role', UserRole::Member->value);
             })
-            ->when($actor->isAdminKorwil() && $filterKomisariat > 0, fn ($q) => $q->where('komisariat_id', $filterKomisariat))
+            ->when(($actor->isAdminKorwil() || $actor->isAdminKementerian()) && $filterKomisariat > 0, fn ($q) => $q->where('komisariat_id', $filterKomisariat))
             ->when(in_array($filterRole, array_column(UserRole::cases(), 'value'), true), fn ($q) => $q->where('role', $filterRole))
             ->when(in_array($filterDivision, array_column(Division::cases(), 'value'), true), fn ($q) => $q->where('division', $filterDivision))
+            ->when(in_array($filterMinistry, array_column(KorwilMinistry::cases(), 'value'), true), fn ($q) => $q->where('ministry', $filterMinistry))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "%{$search}%")
@@ -49,12 +56,12 @@ class UserManagementController extends Controller
                         ->orWhere('member_code', 'like', "%{$search}%");
                 });
             })
-            ->orderByRaw("CASE WHEN role = 'admin_korwil' THEN 0 WHEN role = 'admin_komisariat' THEN 1 WHEN role = 'admin_divisi' THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE WHEN role = 'admin_korwil' THEN 0 WHEN role = 'admin_kementerian' THEN 1 WHEN role = 'admin_komisariat' THEN 2 WHEN role = 'admin_divisi' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();
 
-        $komisariats = $actor->isAdminKorwil()
+        $komisariats = ($actor->isAdminKorwil() || $actor->isAdminKementerian())
             ? Komisariat::where('is_active', true)->orderBy('name')->get()
             : Komisariat::where('id', $actor->komisariat_id)->get();
 
@@ -64,6 +71,7 @@ class UserManagementController extends Controller
             'search',
             'filterRole',
             'filterDivision',
+            'filterMinistry',
             'filterKomisariat'
         ));
     }
@@ -74,10 +82,17 @@ class UserManagementController extends Controller
         $validated = $request->validated();
         $role = UserRole::from($validated['role']);
         $division = ! empty($validated['division']) ? Division::from($validated['division']) : null;
+        $ministry = ! empty($validated['ministry']) ? KorwilMinistry::from($validated['ministry']) : null;
 
         if ($actor->isAdminKomisariat()) {
-            if ($role === UserRole::AdminKorwil || (int) $validated['komisariat_id'] !== $actor->komisariat_id) {
+            if (in_array($role, [UserRole::AdminKorwil, UserRole::AdminKementerian], true) || (int) $validated['komisariat_id'] !== $actor->komisariat_id) {
                 abort(403, 'Admin Komisariat hanya dapat menambahkan pengguna di komisariatnya sendiri.');
+            }
+        }
+
+        if ($actor->isAdminKementerian()) {
+            if ($role !== UserRole::Member || $ministry !== $actor->ministry) {
+                abort(403, 'Admin Kementerian hanya dapat menambahkan anggota biasa untuk kementeriannya sendiri.');
             }
         }
 
@@ -89,12 +104,15 @@ class UserManagementController extends Controller
             }
         }
 
+        $isKorwilWide = in_array($role, [UserRole::AdminKorwil, UserRole::AdminKementerian], true);
+
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role' => $role,
-            'komisariat_id' => $role === UserRole::AdminKorwil ? ($validated['komisariat_id'] ?? null) : $validated['komisariat_id'],
+            'komisariat_id' => $isKorwilWide ? ($validated['komisariat_id'] ?? null) : $validated['komisariat_id'],
             'division' => in_array($role, [UserRole::Member, UserRole::AdminDivisi], true) ? $division : null,
+            'ministry' => in_array($role, [UserRole::Member, UserRole::AdminKementerian], true) ? $ministry : null,
             'member_code' => $validated['member_code'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
@@ -120,7 +138,13 @@ class UserManagementController extends Controller
 
         $actor = $request->user();
         $allowedRoles = $actor->isAdminKorwil()
-            ? [UserRole::Member->value, UserRole::AdminDivisi->value, UserRole::AdminKomisariat->value, UserRole::AdminKorwil->value]
+            ? [
+                UserRole::Member->value,
+                UserRole::AdminDivisi->value,
+                UserRole::AdminKomisariat->value,
+                UserRole::AdminKementerian->value,
+                UserRole::AdminKorwil->value,
+            ]
             : [UserRole::Member->value, UserRole::AdminDivisi->value, UserRole::AdminKomisariat->value];
 
         $validated = $request->validate([
@@ -131,14 +155,24 @@ class UserManagementController extends Controller
                 'nullable',
                 Rule::enum(Division::class),
             ],
+            'ministry' => [
+                Rule::requiredIf($request->input('role') === UserRole::AdminKementerian->value),
+                'nullable',
+                Rule::enum(KorwilMinistry::class),
+            ],
         ]);
 
         $newRole = UserRole::from($validated['role']);
         $newDivision = ! empty($validated['division'])
             ? Division::from($validated['division'])
             : $user->division;
+        $newMinistry = array_key_exists('ministry', $validated)
+            ? (! empty($validated['ministry']) ? KorwilMinistry::from($validated['ministry']) : null)
+            : $user->ministry;
 
-        if ($newRole !== UserRole::AdminKorwil && ! ($user->komisariat_id || ! empty($validated['komisariat_id']))) {
+        $isKorwilWide = in_array($newRole, [UserRole::AdminKorwil, UserRole::AdminKementerian], true);
+
+        if (! $isKorwilWide && ! ($user->komisariat_id || ! empty($validated['komisariat_id']))) {
             return back()->with('error', 'Anggota atau Admin Komisariat/Divisi wajib memiliki komisariat.');
         }
 
@@ -149,6 +183,9 @@ class UserManagementController extends Controller
                 : ($actor->isAdminKomisariat() ? $actor->komisariat_id : ($validated['komisariat_id'] ?? $user->komisariat_id)),
             'division' => in_array($newRole, [UserRole::Member, UserRole::AdminDivisi], true)
                 ? $newDivision
+                : null,
+            'ministry' => in_array($newRole, [UserRole::Member, UserRole::AdminKementerian], true)
+                ? $newMinistry
                 : null,
         ]);
 

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Division;
+use App\Enums\KorwilMinistry;
 use App\Enums\UserRole;
 use App\Models\Komisariat;
 use App\Models\User;
@@ -27,6 +28,7 @@ class UserFactory extends Factory
             'role' => UserRole::Member,
             'komisariat_id' => null,
             'division' => null,
+            'ministry' => null,
             'member_code' => 'GB-' . strtoupper(Str::random(6)),
             'phone' => fake()->phoneNumber(),
             'remember_token' => Str::random(10),
@@ -60,12 +62,23 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function memberOf(Komisariat|int $komisariat, ?Division $division = null): static
+    public function adminKementerian(KorwilMinistry $ministry, Komisariat|int|null $komisariat = null): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::AdminKementerian,
+            'komisariat_id' => $komisariat instanceof Komisariat ? $komisariat->id : $komisariat,
+            'division' => null,
+            'ministry' => $ministry,
+        ]);
+    }
+
+    public function memberOf(Komisariat|int $komisariat, ?Division $division = null, ?KorwilMinistry $ministry = null): static
     {
         return $this->state(fn () => [
             'role' => UserRole::Member,
             'komisariat_id' => $komisariat instanceof Komisariat ? $komisariat->id : $komisariat,
             'division' => $division,
+            'ministry' => $ministry,
         ]);
     }
 }

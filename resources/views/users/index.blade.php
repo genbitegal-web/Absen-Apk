@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Anggota & Role - Absensi GenBI Tegal')
+@section('title', 'Kelola Anggota & Role - GENDIS')
 @section('page_heading', 'Anggota & Hak Akses')
 
 @section('content')
@@ -13,7 +13,9 @@
             <h2 class="text-base font-bold text-slate-900">Anggota &amp; Hak Akses</h2>
             <p class="text-xs text-slate-500">
                 @if ($actor->isAdminKorwil())
-                    Seluruh Komisariat GenBI Tegal
+                    Seluruh Komisariat &amp; Kementerian Korwil
+                @elseif ($actor->isAdminKementerian())
+                    {{ $actor->ministry?->label() }} • Korwil Tegal
                 @elseif ($actor->isAdminKomisariat())
                     Khusus {{ $actor->komisariat->name ?? 'Komisariat' }}
                 @else
@@ -39,7 +41,7 @@
             </x-button>
         </div>
 
-        @if (! $actor->isAdminDivisi())
+        @if (! $actor->isAdminDivisi() && ! $actor->isAdminKementerian())
             <div class="segmented-bar no-scrollbar">
                 <a href="{{ route('users.index', array_filter(['q' => $search])) }}"
                    class="segmented-item {{ $filterRole === '' ? 'segmented-item-active' : 'segmented-item-idle' }}">
@@ -58,6 +60,10 @@
                     Admin Komsat
                 </a>
                 @if ($actor->isAdminKorwil())
+                    <a href="{{ route('users.index', array_filter(['q' => $search, 'role' => 'admin_kementerian'])) }}"
+                       class="segmented-item {{ $filterRole === 'admin_kementerian' ? 'segmented-item-active' : 'segmented-item-idle' }}">
+                        Admin Kementerian
+                    </a>
                     <a href="{{ route('users.index', array_filter(['q' => $search, 'role' => 'admin_korwil'])) }}"
                        class="segmented-item {{ $filterRole === 'admin_korwil' ? 'segmented-item-active' : 'segmented-item-idle' }}">
                         Admin Korwil
@@ -78,11 +84,12 @@
                         <p class="text-[11px] text-slate-500 mt-0.5">
                             {{ $member->komisariat->name ?? 'Pengurus Korwil' }}
                             @if ($member->division) • Divisi {{ $member->division->label() }} @endif
+                            @if ($member->ministry) • {{ $member->ministry->label() }} @endif
                             @if ($member->member_code) • {{ $member->member_code }} @endif
                         </p>
                     </div>
                     <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border
-                        {{ $member->isAdminKorwil() ? 'bg-slate-900 text-white border-slate-900' : ($member->isAdminKomisariat() ? 'bg-amber-50 text-amber-800 border-amber-200' : ($member->isAdminDivisi() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-700 border-slate-200')) }}">
+                        {{ $member->isAdminKorwil() ? 'bg-slate-900 text-white border-slate-900' : ($member->isAdminKementerian() ? 'bg-[#004B87]/12 text-[#003B73] border-[#004B87]/25' : ($member->isAdminKomisariat() ? 'bg-amber-50 text-amber-800 border-amber-200' : ($member->isAdminDivisi() ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-700 border-slate-200'))) }}">
                         {{ $member->role->label() }}
                     </span>
                 </div>
@@ -99,6 +106,7 @@
                                 <option value="admin_divisi">Admin Divisi</option>
                                 <option value="admin_komisariat">Admin Komisariat</option>
                                 @if ($actor->isAdminKorwil())
+                                    <option value="admin_kementerian">Admin Kementerian</option>
                                     <option value="admin_korwil">Admin Korwil</option>
                                 @endif
                             </select>
@@ -110,7 +118,7 @@
                         <div x-show="editRole === 'member' || editRole === 'admin_divisi'">
                             <select name="division" :required="editRole === 'admin_divisi'"
                                     class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                                <option value="">-- Pilih Divisi --</option>
+                                <option value="">-- Pilih Divisi Komisariat --</option>
                                 @foreach (\App\Enums\Division::cases() as $div)
                                     <option value="{{ $div->value }}" @selected($member->division === $div)>
                                         Divisi {{ $div->label() }}
@@ -118,6 +126,20 @@
                                 @endforeach
                             </select>
                         </div>
+
+                        @if ($actor->isAdminKorwil())
+                            <div x-show="editRole === 'member' || editRole === 'admin_kementerian'">
+                                <select name="ministry" :required="editRole === 'admin_kementerian'"
+                                        class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                                    <option value="">-- Kementerian Korwil (Opsional) --</option>
+                                    @foreach (\App\Enums\KorwilMinistry::cases() as $min)
+                                        <option value="{{ $min->value }}" @selected($member->ministry === $min)>
+                                            {{ $min->label() }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
                     </form>
                 @endcan
             </div>
@@ -164,7 +186,7 @@
                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
                 </div>
 
-                @if (! $actor->isAdminDivisi())
+                @if (! $actor->isAdminDivisi() && ! $actor->isAdminKementerian())
                     <div>
                         <label class="block font-semibold text-slate-700 mb-1">Role Pengguna</label>
                         <select name="role" x-model="role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
@@ -172,6 +194,7 @@
                             <option value="admin_divisi">Admin Divisi</option>
                             <option value="admin_komisariat">Admin Komisariat</option>
                             @if ($actor->isAdminKorwil())
+                                <option value="admin_kementerian">Admin Kementerian</option>
                                 <option value="admin_korwil">Admin Korwil</option>
                             @endif
                         </select>
@@ -179,8 +202,11 @@
 
                     @if ($actor->isAdminKorwil())
                         <div x-show="role !== 'admin_korwil'">
-                            <label class="block font-semibold text-slate-700 mb-1">Komisariat</label>
-                            <select name="komisariat_id" :required="role !== 'admin_korwil'"
+                            <label class="block font-semibold text-slate-700 mb-1">
+                                Komisariat Asal
+                                <span x-show="role === 'admin_kementerian'" class="text-slate-400 font-normal">(Opsional)</span>
+                            </label>
+                            <select name="komisariat_id" :required="role !== 'admin_korwil' && role !== 'admin_kementerian'"
                                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
                                 <option value="">-- Pilih Komisariat --</option>
                                 @foreach ($komisariats as $kom)
@@ -195,7 +221,7 @@
                     @endif
 
                     <div x-show="role === 'member' || role === 'admin_divisi'">
-                        <label class="block font-semibold text-slate-700 mb-1">Divisi</label>
+                        <label class="block font-semibold text-slate-700 mb-1">Divisi Komisariat</label>
                         <select name="division" :required="role === 'admin_divisi'"
                                 class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
                             <option value="">-- Pilih Divisi --</option>
@@ -203,6 +229,36 @@
                                 <option value="{{ $div->value }}">{{ $div->label() }}</option>
                             @endforeach
                         </select>
+                    </div>
+
+                    @if ($actor->isAdminKorwil())
+                        <div x-show="role === 'member' || role === 'admin_kementerian'">
+                            <label class="block font-semibold text-slate-700 mb-1">
+                                Kementerian Korwil
+                                <span x-show="role === 'member'" class="text-slate-400 font-normal">(Opsional untuk pengurus Korwil)</span>
+                            </label>
+                            <select name="ministry" :required="role === 'admin_kementerian'"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                                <option value="">-- Pilih Kementerian --</option>
+                                @foreach (\App\Enums\KorwilMinistry::cases() as $min)
+                                    <option value="{{ $min->value }}">{{ $min->label() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                @elseif ($actor->isAdminKementerian())
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Komisariat Asal</label>
+                        <select name="komisariat_id" required
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                            <option value="">-- Pilih Komisariat --</option>
+                            @foreach ($komisariats as $kom)
+                                <option value="{{ $kom->id }}">{{ $kom->code }} — {{ $kom->university }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="bg-[#EDF4FB] border border-[#004B87]/20 text-[#002B5B] px-3 py-2 rounded-xl font-medium">
+                        Ditambahkan sebagai <strong>Anggota Biasa</strong> • <strong>{{ $actor->ministry?->label() }}</strong>
                     </div>
                 @else
                     <div class="bg-slate-50 border border-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium">

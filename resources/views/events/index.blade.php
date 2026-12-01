@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kegiatan - Absensi GenBI Tegal')
+@section('title', 'Kegiatan - GENDIS')
 @section('page_heading', 'Daftar Kegiatan')
 
 @section('content')
@@ -12,6 +12,10 @@
         <a href="{{ route('events.index', ['level' => 'korwil']) }}"
            class="segmented-item {{ $filterLevel === 'korwil' ? 'segmented-item-active' : 'segmented-item-idle' }}">
             Tingkat Korwil
+        </a>
+        <a href="{{ route('events.index', ['level' => 'kementerian']) }}"
+           class="segmented-item {{ $filterLevel === 'kementerian' ? 'segmented-item-active' : 'segmented-item-idle' }}">
+            Kementerian
         </a>
         <a href="{{ route('events.index', ['level' => 'komisariat']) }}"
            class="segmented-item {{ $filterLevel === 'komisariat' ? 'segmented-item-active' : 'segmented-item-idle' }}">
@@ -35,20 +39,13 @@
                 <div class="space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide
-                                {{ $event->level === \App\Enums\EventLevel::Korwil ? 'bg-slate-900 text-white' : ($event->level === \App\Enums\EventLevel::Divisi ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}">
-                                @if ($event->level === \App\Enums\EventLevel::Korwil)
-                                    Korwil Tegal
-                                @elseif ($event->level === \App\Enums\EventLevel::Divisi)
-                                    {{ $event->komisariat->code ?? 'Komsat' }} • Divisi {{ $event->division?->label() }}
-                                @else
-                                    {{ $event->komisariat->code ?? 'Komisariat' }}
-                                @endif
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide {{ $event->scopeBadgeClass() }}">
+                                {{ $event->scopeBadgeLabel() }}
                             </span>
 
-                            @if ($event->level === \App\Enums\EventLevel::Divisi)
+                            @if ($restriction = $event->scopeRestrictionLabel())
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
-                                    {{ $event->is_division_only ? 'Khusus Divisi' : 'Satu Komsat' }}
+                                    {{ $restriction }}
                                 </span>
                             @endif
 
