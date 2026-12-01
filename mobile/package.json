@@ -1,0 +1,20 @@
+{
+  "name": "genbi-tegal-absensi-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor native wrapper (Android APK & iOS IPA) for Absensi GenBI Korwil Tegal",
+  "scripts": {
+    "sync": "npx cap sync",
+    "open:android": "npx cap open android",
+    "open:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  }
+}

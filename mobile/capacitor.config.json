@@ -1,0 +1,25 @@
+{
+  "appId": "org.genbitegal.absensi",
+  "appName": "GenBI Absen",
+  "webDir": "www",
+  "server": {
+    "url": "https://absen.genbitegal.org",
+    "cleartext": false,
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0B3964"
+    }
+  }
+}
